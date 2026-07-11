@@ -161,6 +161,44 @@ const server = http.createServer((req, res) => {
     return;
   }
 
+  // API: Upload HTML file
+  if (pathname === '/api/upload' && req.method === 'POST') {
+    let body = '';
+    req.on('data', chunk => {
+      body += chunk.toString();
+    });
+    req.on('end', () => {
+      try {
+        const { filename, content } = JSON.parse(body);
+        if (!filename || !content) {
+          res.writeHead(400, { 'Content-Type': 'application/json; charset=utf-8' });
+          res.end(JSON.stringify({ error: 'Missing required fields' }));
+          return;
+        }
+
+        // Sanitize filename to prevent directory traversal
+        let safeFilename = path.basename(filename);
+        if (!safeFilename.endsWith('.html')) {
+          safeFilename += '.html';
+        }
+
+        const targetPath = path.join(TIMELINE_DIR, safeFilename);
+        fs.writeFileSync(targetPath, content, 'utf8');
+
+        // Rescan files and update files.js
+        const files = scanTimelineFiles();
+
+        res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8' });
+        res.end(JSON.stringify({ success: true, files }));
+      } catch (err) {
+        console.error('Upload handling error:', err);
+        res.writeHead(500, { 'Content-Type': 'application/json; charset=utf-8' });
+        res.end(JSON.stringify({ error: 'Failed to process file upload' }));
+      }
+    });
+    return;
+  }
+
   // Serve static files
   let safePath = path.normalize(pathname).replace(/^(\.\.[\/\\])+/, '');
   if (safePath === '/' || safePath === '\\') {
