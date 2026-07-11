@@ -782,8 +782,10 @@
                         elements.connectionStatus.parentElement.style.borderColor = 'rgba(16, 185, 129, 0.3)';
                         elements.connectionStatus.parentElement.querySelector('.status-dot').style.backgroundColor = 'var(--accent-success)';
                         elements.connectionStatus.parentElement.querySelector('.status-dot').style.boxShadow = '0 0 8px var(--accent-success)';
+                        return;
                     }
                 }
+                setupOfflineMode();
             } catch (err) {
                 console.warn('API unavailable. Falling back to offline local mode.', err);
                 setupOfflineMode();
