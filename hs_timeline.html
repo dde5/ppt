@@ -1,0 +1,968 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>實支實付與一日手術爭議史冊</title>
+    <!-- Google Fonts: Noto Serif TC and Playfair Display -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@400;500;700;900&family=Playfair+Display:ital,wght@0,400..900;1,400..900&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            /* 日式極簡史冊色彩 - Dark Wabi-Sabi Palette */
+            --bg-color: #121210;         /* 漆黑 (Urushi Black) */
+            --panel-bg: #1e1b18;         /* 羊羹色 (Yōkan Dark Brown) */
+            --panel-border: #3d352e;     /* 焦茶色 (Kogacha Brown) */
+            --text-main: #f4f1de;        /* 生成色 (Ki-nari Ivory) */
+            --text-muted: #a8a397;       /* 灰汁色 (Aku Grey) */
+            --accent-gold: #c9a063;      /* 山吹金 (Yamabuki Gold) */
+            --accent-red: #9e2a2b;       /* 漆紅 (Urushi Red) */
+            --accent-green: #3f5e4d;     /* 苔色 (Koke Green) */
+            --transition-smooth: all 0.4s cubic-bezier(0.25, 0.8, 0.25, 1);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            font-family: 'Noto Serif TC', serif;
+            min-height: 100vh;
+            overflow-x: hidden;
+            line-height: 1.8;
+            letter-spacing: 0.05em;
+            background-image: 
+                radial-gradient(circle at 10% 20%, rgba(201, 160, 99, 0.03) 0%, transparent 40%),
+                radial-gradient(circle at 90% 80%, rgba(158, 42, 43, 0.03) 0%, transparent 40%);
+        }
+
+        /* 史冊背景紋理 */
+        body::before {
+            content: "";
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='matrix' values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.07 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
+            pointer-events: none;
+            z-index: 9999;
+            opacity: 0.6;
+        }
+
+        header {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 60px 24px 30px;
+            text-align: center;
+            border-bottom: 1px double var(--panel-border);
+            position: relative;
+        }
+
+        .japanese-sub {
+            font-size: 14px;
+            color: var(--accent-gold);
+            text-transform: uppercase;
+            letter-spacing: 0.3em;
+            margin-bottom: 12px;
+            font-weight: 500;
+        }
+
+        h1 {
+            font-size: 38px;
+            font-weight: 900;
+            color: var(--text-main);
+            text-shadow: 0 2px 4px rgba(0,0,0,0.5);
+            margin-bottom: 16px;
+            position: relative;
+            display: inline-block;
+        }
+
+        h1::after {
+            content: "実支実付・日帰り手術の変遷";
+            position: absolute;
+            font-size: 12px;
+            color: rgba(201, 160, 99, 0.25);
+            bottom: -20px;
+            left: 50%;
+            transform: translateX(-50%);
+            white-space: nowrap;
+            letter-spacing: 0.15em;
+        }
+
+        .intro-text {
+            max-width: 700px;
+            margin: 40px auto 10px;
+            color: var(--text-muted);
+            font-size: 15px;
+            text-align: justify;
+        }
+
+        /* 頂部控制器區域 */
+        .controls-container {
+            max-width: 1200px;
+            margin: 30px auto;
+            padding: 0 24px;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 20px;
+            z-index: 10;
+            position: relative;
+        }
+
+        /* 篩選標籤 */
+        .filter-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .filter-btn {
+            background: transparent;
+            border: 1px solid var(--panel-border);
+            color: var(--text-muted);
+            padding: 6px 16px;
+            font-family: inherit;
+            font-size: 13px;
+            cursor: pointer;
+            border-radius: 2px;
+            transition: var(--transition-smooth);
+        }
+
+        .filter-btn:hover, .filter-btn.active {
+            color: var(--accent-gold);
+            border-color: var(--accent-gold);
+            background-color: rgba(201, 160, 99, 0.05);
+        }
+
+        /* 版面切換按鈕 */
+        .layout-switcher {
+            display: flex;
+            border: 1px solid var(--panel-border);
+            border-radius: 2px;
+            overflow: hidden;
+        }
+
+        .layout-btn {
+            background: transparent;
+            border: none;
+            color: var(--text-muted);
+            padding: 8px 16px;
+            cursor: pointer;
+            font-family: inherit;
+            font-size: 13px;
+            transition: var(--transition-smooth);
+        }
+
+        .layout-btn.active {
+            background-color: var(--panel-border);
+            color: var(--accent-gold);
+        }
+
+        /* 搜索框 */
+        .search-box {
+            position: relative;
+        }
+
+        .search-input {
+            background: var(--panel-bg);
+            border: 1px solid var(--panel-border);
+            color: var(--text-main);
+            padding: 6px 16px;
+            font-family: inherit;
+            font-size: 13px;
+            width: 220px;
+            border-radius: 2px;
+            transition: var(--transition-smooth);
+        }
+
+        .search-input:focus {
+            outline: none;
+            border-color: var(--accent-gold);
+            box-shadow: 0 0 8px rgba(201, 160, 99, 0.15);
+        }
+
+        /* === 縱向時間軸 (Vertical Chronicle) === */
+        .chronicle-vertical {
+            max-width: 900px;
+            margin: 40px auto 80px;
+            padding: 0 24px;
+            position: relative;
+        }
+
+        .chronicle-vertical::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            bottom: 0;
+            left: 50px;
+            width: 1px;
+            background: linear-gradient(to bottom, transparent, var(--panel-border) 10%, var(--panel-border) 90%, transparent);
+        }
+
+        .chronicle-node {
+            display: flex;
+            margin-bottom: 50px;
+            position: relative;
+            opacity: 1;
+            transform: translateY(0);
+            transition: all 0.6s cubic-bezier(0.25, 0.8, 0.25, 1);
+        }
+
+        .chronicle-node.hidden {
+            display: none;
+        }
+
+        .node-year-container {
+            width: 100px;
+            flex-shrink: 0;
+            position: relative;
+            z-index: 2;
+        }
+
+        .node-year {
+            font-family: 'Playfair Display', serif;
+            font-size: 24px;
+            font-weight: 700;
+            color: var(--accent-gold);
+            text-align: right;
+            padding-right: 25px;
+            background-color: var(--bg-color);
+            display: inline-block;
+        }
+
+        /* 日式圓環徽章 */
+        .node-badge {
+            position: absolute;
+            right: -6px;
+            top: 10px;
+            width: 11px;
+            height: 11px;
+            border-radius: 50%;
+            background-color: var(--bg-color);
+            border: 2px solid var(--accent-gold);
+            z-index: 5;
+            transition: var(--transition-smooth);
+        }
+
+        .chronicle-node:hover .node-badge {
+            background-color: var(--accent-gold);
+            box-shadow: 0 0 10px var(--accent-gold);
+            transform: scale(1.3);
+        }
+
+        .node-content {
+            flex-grow: 1;
+            background-color: var(--panel-bg);
+            border: 1px solid var(--panel-border);
+            padding: 24px 30px;
+            margin-left: 20px;
+            border-radius: 2px;
+            position: relative;
+            cursor: pointer;
+            transition: var(--transition-smooth);
+        }
+
+        .node-content:hover {
+            border-color: rgba(201, 160, 99, 0.4);
+            transform: translateX(5px);
+            box-shadow: 3px 3px 15px rgba(0, 0, 0, 0.4);
+        }
+
+        /* 標籤分類點綴色 */
+        .node-content::before {
+            content: "";
+            position: absolute;
+            top: -1px; left: -1px; bottom: -1px;
+            width: 4px;
+            background-color: var(--panel-border);
+            transition: var(--transition-smooth);
+        }
+
+        .node-content.cat-rule::before { background-color: var(--accent-gold); }
+        .node-content.cat-dispute::before { background-color: var(--accent-red); }
+        .node-content.cat-reform::before { background-color: var(--accent-green); }
+
+        .node-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 12px;
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+            padding-bottom: 10px;
+        }
+
+        .node-title-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .node-title {
+            font-size: 18px;
+            font-weight: 700;
+            color: var(--text-main);
+        }
+
+        .node-era {
+            font-size: 12px;
+            color: var(--text-muted);
+            margin-top: 2px;
+        }
+
+        .node-tag {
+            font-size: 11px;
+            padding: 2px 10px;
+            border-radius: 2px;
+            font-weight: 500;
+            letter-spacing: 0.1em;
+        }
+
+        .tag-rule {
+            border: 1px solid var(--accent-gold);
+            color: var(--accent-gold);
+            background-color: rgba(201, 160, 99, 0.05);
+        }
+
+        .tag-dispute {
+            border: 1px solid var(--accent-red);
+            color: var(--accent-red);
+            background-color: rgba(158, 42, 43, 0.05);
+        }
+
+        .tag-reform {
+            border: 1px solid var(--accent-green);
+            color: var(--accent-green);
+            background-color: rgba(63, 94, 77, 0.05);
+        }
+
+        .node-desc {
+            font-size: 14px;
+            color: var(--text-muted);
+            text-align: justify;
+        }
+
+        .node-action-prompt {
+            font-size: 11px;
+            color: var(--accent-gold);
+            margin-top: 15px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            opacity: 0.7;
+            transition: var(--transition-smooth);
+        }
+
+        .node-content:hover .node-action-prompt {
+            opacity: 1;
+        }
+
+        /* === 橫向卷軸模式 (Horizontal Scroll) === */
+        .chronicle-horizontal-wrapper {
+            width: 100vw;
+            overflow-x: auto;
+            padding: 80px 40px 100px;
+            display: none;
+            scroll-behavior: smooth;
+        }
+
+        .chronicle-horizontal-wrapper::-webkit-scrollbar {
+            height: 6px;
+        }
+
+        .chronicle-horizontal-wrapper::-webkit-scrollbar-track {
+            background: var(--bg-color);
+            border-top: 1px solid var(--panel-border);
+        }
+
+        .chronicle-horizontal-wrapper::-webkit-scrollbar-thumb {
+            background: var(--panel-border);
+            border-radius: 3px;
+        }
+
+        .chronicle-horizontal-wrapper::-webkit-scrollbar-thumb:hover {
+            background: var(--accent-gold);
+        }
+
+        .chronicle-horizontal {
+            display: inline-flex;
+            gap: 40px;
+            position: relative;
+            min-width: 100%;
+        }
+
+        /* 橫向中央貫穿線 */
+        .chronicle-horizontal::before {
+            content: "";
+            position: absolute;
+            top: 25px;
+            left: 0;
+            right: 0;
+            height: 1px;
+            background: linear-gradient(to right, transparent, var(--panel-border) 5%, var(--panel-border) 95%, transparent);
+            z-index: 1;
+        }
+
+        .chronicle-horizontal .chronicle-node {
+            flex-direction: column;
+            width: 320px;
+            margin-bottom: 0;
+            flex-shrink: 0;
+        }
+
+        .chronicle-horizontal .node-year-container {
+            width: 100%;
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .chronicle-horizontal .node-year {
+            text-align: center;
+            padding: 0 15px;
+        }
+
+        .chronicle-horizontal .node-badge {
+            left: 50%;
+            right: auto;
+            top: auto;
+            bottom: -36px;
+            transform: translateX(-50%);
+        }
+
+        .chronicle-horizontal .node-content {
+            margin-left: 0;
+            margin-top: 10px;
+            height: 250px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .chronicle-horizontal .node-desc {
+            overflow: hidden;
+            display: -webkit-box;
+            -webkit-line-clamp: 5;
+            -webkit-box-orient: vertical;
+        }
+
+        /* === 側邊詳細抽屜 (Detail Drawer) === */
+        .drawer-overlay {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background-color: rgba(0,0,0,0.8);
+            z-index: 1000;
+            opacity: 0;
+            visibility: hidden;
+            transition: var(--transition-smooth);
+            backdrop-filter: blur(4px);
+        }
+
+        .drawer-overlay.open {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .drawer {
+            position: fixed;
+            top: 0; right: -550px;
+            width: 100%;
+            max-width: 500px;
+            height: 100%;
+            background-color: var(--panel-bg);
+            border-left: 1px solid var(--panel-border);
+            z-index: 1001;
+            padding: 40px;
+            overflow-y: auto;
+            transition: var(--transition-smooth);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .drawer.open {
+            right: 0;
+            box-shadow: -10px 0 30px rgba(0,0,0,0.7);
+        }
+
+        .drawer-close {
+            position: absolute;
+            top: 20px; left: 20px;
+            background: transparent;
+            border: none;
+            color: var(--text-muted);
+            font-size: 20px;
+            cursor: pointer;
+            width: 40px; height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            border: 1px solid var(--panel-border);
+            transition: var(--transition-smooth);
+        }
+
+        .drawer-close:hover {
+            color: var(--accent-gold);
+            border-color: var(--accent-gold);
+            transform: rotate(90deg);
+        }
+
+        .drawer-year {
+            font-family: 'Playfair Display', serif;
+            font-size: 48px;
+            color: var(--accent-gold);
+            font-weight: 700;
+            margin-top: 20px;
+            border-bottom: 1px solid var(--panel-border);
+            padding-bottom: 10px;
+        }
+
+        .drawer-era {
+            font-size: 13px;
+            color: var(--text-muted);
+            margin-bottom: 20px;
+        }
+
+        .drawer-title {
+            font-size: 24px;
+            font-weight: 700;
+            color: var(--text-main);
+            margin-bottom: 20px;
+            line-height: 1.4;
+        }
+
+        .drawer-body {
+            font-size: 15px;
+            color: var(--text-muted);
+            flex-grow: 1;
+            text-align: justify;
+        }
+
+        .drawer-body h4 {
+            color: var(--text-main);
+            margin: 25px 0 10px;
+            font-size: 16px;
+            border-left: 2px solid var(--accent-gold);
+            padding-left: 10px;
+        }
+
+        .drawer-body ul {
+            margin-left: 20px;
+            margin-bottom: 20px;
+        }
+
+        .drawer-body li {
+            margin-bottom: 8px;
+        }
+
+        .drawer-body p {
+            margin-bottom: 15px;
+        }
+
+        /* 警示區塊 */
+        .drawer-alert {
+            background-color: rgba(158, 42, 43, 0.05);
+            border: 1px solid var(--accent-red);
+            padding: 15px 20px;
+            border-radius: 2px;
+            margin-top: 30px;
+            font-size: 13.5px;
+        }
+
+        .drawer-alert-title {
+            color: var(--accent-red);
+            font-weight: 700;
+            margin-bottom: 5px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        /* 頁尾 */
+        footer {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 40px 24px;
+            text-align: center;
+            border-top: 1px solid var(--panel-border);
+            color: var(--text-muted);
+            font-size: 12px;
+        }
+
+        @media (max-width: 768px) {
+            h1 { font-size: 28px; }
+            .chronicle-vertical::before { left: 20px; }
+            .node-year-container { width: 50px; }
+            .node-year { font-size: 18px; padding-right: 10px; }
+            .node-badge { right: -6px; }
+            .node-content { padding: 18px 20px; margin-left: 10px; }
+            .node-title { font-size: 16px; }
+            .controls-container { flex-direction: column; align-items: stretch; }
+            .drawer { max-width: 100%; }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="japanese-sub">實支實付・手術定義・醫療演進</div>
+        <h1 id="page-title">實支實付與一日手術爭議史冊</h1>
+        <p class="intro-text">
+            伴隨醫療技術的突飛猛進，許多過去需要住院切開的大型手術，已演進為「一日手術」（門診當日完成、當日出院）。然而，傳統實支實付醫療險多以「住院」作為理賠的前置要件，使得「醫療科技的進步」與「滯後的保單條款」之間產生了巨大的拉鋸與衝突。本史冊以日式編年體，記述台灣保險史上這場關於手術定義與理賠防禦的漫長博弈。
+        </p>
+    </header>
+
+    <div class="controls-container">
+        <!-- 主題篩選器 -->
+        <div class="filter-group" id="filter-group">
+            <button class="filter-btn active" data-filter="all">全卷</button>
+            <button class="filter-btn" data-filter="rule">條款示範</button>
+            <button class="filter-btn" data-filter="dispute">理賠風暴</button>
+            <button class="filter-btn" data-filter="reform">新制改革</button>
+        </div>
+
+        <!-- 搜尋與版面切換 -->
+        <div style="display: flex; align-items: center; gap: 15px; flex-wrap: wrap;">
+            <div class="search-box">
+                <input type="text" class="search-input" id="search-input" placeholder="搜尋史冊內容（例: 227、癌友）...">
+            </div>
+            <div class="layout-switcher">
+                <button class="layout-btn active" id="btn-vertical">縱書史卷</button>
+                <button class="layout-btn" id="btn-horizontal">橫手卷</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 縱向時間軸 -->
+    <div class="chronicle-vertical" id="timeline-vertical">
+        <!-- 節點會由 JS 動態生成 -->
+    </div>
+
+    <!-- 橫向時間軸 -->
+    <div class="chronicle-horizontal-wrapper" id="timeline-horizontal-wrapper">
+        <div class="chronicle-horizontal" id="timeline-horizontal">
+            <!-- 節點會由 JS 動態生成 -->
+        </div>
+    </div>
+
+    <!-- 側邊詳細抽屜 -->
+    <div class="drawer-overlay" id="drawer-overlay"></div>
+    <div class="drawer" id="detail-drawer">
+        <button class="drawer-close" id="drawer-close">✕</button>
+        <div class="drawer-year" id="drawer-year">1998</div>
+        <div class="drawer-era" id="drawer-era">民國 87 年</div>
+        <div class="drawer-title" id="drawer-title">住院醫療費用保險單示範條款實施</div>
+        <div class="drawer-body" id="drawer-body">
+            <!-- 詳細描述 -->
+        </div>
+    </div>
+
+    <footer>
+        <p>© 2026 實支實付理賠知識庫維護委員會 ｜ 採用極簡日式史冊美學設計</p>
+    </footer>
+
+    <script>
+        // 歷史時間軸數據
+        const timelineData = [
+            {
+                year: "1998",
+                era: "民國 87 年",
+                title: "示範條款之始",
+                category: "rule",
+                tagText: "條款示範",
+                summary: "財政部正式實施「住院醫療費用保險單示範條款」，為台灣實支實付醫療險奠定基石。當時醫療技術多需住院，故條款以「住院」為核心理賠啟動要件。",
+                details: `
+                    <p>財政部頒布並實施《住院醫療費用保險單示範條款》，這成為國內實支實付險的法規起點。當時的醫療水準有限，幾乎所有中大型手術與藥物治療均需配合住院觀察，因此保單條款將「住院」作為給付雜費與手術費的必要前置要件，這為未來醫療科技轉向「一日手術/門診手術」時的落差埋下了隱患。</p>
+                    <h4>核心影響</h4>
+                    <ul>
+                        <li>確立了以「醫院辦理正式住院手續且確實在院接受治療」為核心的實支實付理賠原則。</li>
+                        <li>早期保單不包含「門診手術」與「門診手術特材（雜費）」給付。</li>
+                    </ul>
+                `
+            },
+            {
+                year: "2007",
+                era: "民國 96 年",
+                title: "門診手術納入示範條款",
+                category: "rule",
+                tagText: "條款示範",
+                summary: "修正實支實付示範條款，部分保險公司開始將「門診手術」納入理賠範圍。然而多數保單並未同步開放「門診手術雜費（材料費）」給付，埋下自費特材拒賠的導火線。",
+                details: `
+                    <p>金管會修正實支實付醫療險示範條款，順應醫療常規的變革，部分保單開始有條件增列「門診手術」理賠金。然而，理賠範圍多僅限於「手術費」本身，對於一日門診手術所需的「高額自費特材（如水晶體、人工網膜等雜費）」並未明文納入概括給付範圍，造成後續「有賠手術費、不賠雜費」的爭端。</p>
+                    <h4>理賠痛點</h4>
+                    <ul>
+                        <li>早期保戶接受門診一日手術時，驚覺雖然手術費獲得理賠，但動輒數萬到十數萬元的「特材材料費（雜費）」卻因「未住院」而遭保險公司拒賠。</li>
+                    </ul>
+                `
+            },
+            {
+                year: "2014",
+                era: "民國 103 年",
+                title: "DRGs 實施與門診自費激化",
+                category: "dispute",
+                tagText: "理賠風暴",
+                summary: "健保全面擴大實施 DRGs (住院診斷關聯群) 制度。病患住院天數遭劇烈壓縮，許多傳統需住院的手術被迫轉為「一日門診手術」，自費耗材費轉嫁至實支實付醫療險，理賠損失率開始失控。",
+                details: `
+                    <p>全民健康保險全面推動第二階段 DRGs（住院診斷關聯群）支付制度。此新制實施後，醫院因受到健保給付總額限制，病患的「住院天數」遭到強制縮短，大量醫療行為被導向門診處理。許多原本需要住院 3 至 5 日的病症，被轉變為「一日手術」或「當日門診處置」，自費醫療耗材的比例大幅攀升。</p>
+                    <h4>爭議爆發</h4>
+                    <ul>
+                        <li>保險公司的實支實付險損失率開始大幅失控，保險公司為防堵虧損，開始嚴格限縮對於門診手術的「融通理賠」。</li>
+                        <li>「住院必要性」成為保險公司與保戶間在金融消費評議中心（FOI）最常見的爭議主題。</li>
+                    </ul>
+                `
+            },
+            {
+                year: "2020",
+                era: "民國 109 年",
+                title: "新版示範條款與 227 條款之爭",
+                category: "rule",
+                tagText: "條款示範",
+                summary: "新版實支實付示範條款發布。部分保險公司開始在條款中嚴格限制「手術」定義，必須符合「健保醫療費用支付標準第 2 部第 2 章第 7 節（227）」，造成門診 226 處置（一日手術）理賠爭議頻傳。",
+                details: `
+                    <p>金管會再次發布新版實支實付醫療險示範條款。保險公司為規避高昂的門診微創與新型治療理賠，開始在契約中寫入「健保227條款」，即明文限定只有健保支付標準「第2部第2章第7節（手術）」所列之項目才算手術；若是落在「第6節（處置）」的項目（如大腸鏡息肉切除 49014C、雷射消融等），即使在門診一日完成，保險公司亦常以此條款悍然拒賠。</p>
+                    <h4>司法與評議分歧</h4>
+                    <ul>
+                        <li>保險公司堅持：契約已明文約定限 227 手術節，非 227 項目即不屬承保範圍。</li>
+                        <li>法院與評議中心傾向：保單若未於銷售時善盡「詳細說明義務」，且處置與手術在醫學上具高度替代性時，應依「有利於被保險人解釋原則」與「合理期待原則」，合理協議比照理賠。</li>
+                    </ul>
+                `
+            },
+            {
+                year: "2023",
+                era: "民國 112 年 8月",
+                title: "癌友「一日住院」風暴爆發",
+                category: "dispute",
+                tagText: "理賠風暴",
+                summary: "健保署稽查癌友以「短期一日住院」向商保實支實付申請高額標靶藥物理賠。保險公司隨即嚴審住院必要性並取消「一日住院融通」，引發全台癌友面臨斷藥危機與理賠抗爭。",
+                details: `
+                    <p>這是一場席捲台灣癌友與保險業的重大風暴。許多晚期癌症患者在門診使用動輒十萬起跳的口服標靶藥物或免疫療法，因「未住院」無法啟動實支實付理賠，過去多年來醫院與保險公司多採取「住一天醫院（一日住院/當日來回）」的默契予以融通理賠。然而，健保署在 8 月份展開對醫院「無必要住院」的稽查，促使保險公司全面關閉「一日住院標靶藥物融通」大門。</p>
+                    <h4>重大影響</h4>
+                    <ul>
+                        <li>成千上萬的癌友因「門診標靶藥物不賠、一日住院又被判定無必要性」而面臨中斷治療的生命危機。</li>
+                        <li>癌友團體與民間發起大規模抗議，控訴商業保險條款嚴重滯後、無法跟上現代醫學「癌症門診化」的趨勢。</li>
+                        <li>金管會與衛福部被迫介入，商討一日住院的替代融通方案。</li>
+                    </ul>
+                `
+            },
+            {
+                year: "2023",
+                era: "民國 112 年 12月",
+                title: "實支實付醫療險歷史性停售潮",
+                category: "reform",
+                tagText: "新制改革",
+                summary: "金管會宣布將落實「損害填補」原則，未來實支實付僅限正本理賠。市場預期改革將至，各大壽險公司在 12 月底爆發歷史性的副本實支實付險「搶購與停售潮」。",
+                details: `
+                    <p>為解決保戶利用「副本理賠」向多家保險公司重複申領理賠金、造成「生病還能賺錢」的對價失衡現象，金管會宣布將進行實支實付險的結構性改革，全面落實「損害填補原則」。消息一出，各大壽險公司因擔憂理賠黑洞，紛紛在 12 月底無預警停售所有接受副本理賠的實支實付商品，爆發史無前例的搶購排隊潮，宣告「副本理賠時代」終結。</p>
+                `
+            },
+            {
+                year: "2024",
+                era: "民國 113 年 7月",
+                title: "實支實付「正本理賠新制」上路",
+                category: "reform",
+                tagText: "新制改革",
+                summary: "金管會推動新版實支實付示範條款正式實施，限制保戶僅能持收據正本理賠。保單回歸實支實付的損害填補本質，市場主力商品面臨全面重組與改版。",
+                details: `
+                    <p>實支實付新制正式上路。保戶未來投保實支實付醫療險時，僅能持醫療收據「正本」申請理賠，若投保多張，也僅能在大於第一家保額的差額範圍內，向第二家申請差額補足（即損害填補）。此改革旨在消除道德風險，但也促使保險公司重新設計更為精準的「住院與門診手術」商品。</p>
+                `
+            },
+            {
+                year: "2024",
+                era: "民國 113 年 9月",
+                title: "一日手術理賠標準共同研議",
+                category: "reform",
+                tagText: "新制改革",
+                summary: "針對「門診一日手術」因條款未住院而頻頻遭拒賠的亂象，金管會與壽險公會成立專案小組，研擬「門診一日手術理賠共同認定標準」，規劃將白內障微創等具高度住院替代性項目納入通案理賠。",
+                details: `
+                    <p>鑑於醫療科技進步導致傳統「住院手術」大多已被「一日門診手術」取代，金管會與壽險公會、衛福部正式啟動跨部會研議。專案小組目標在於擬定一套「門診一日手術理賠共同認定標準」，計畫參考健保大數據，針對白內障微創手術、黃斑部病變玻璃體注射、部分心導管等「過去須住院、現今門診一日可完成之具高度替代性手術項目」，要求保險公司納入通案理賠，避免保戶因「醫療科技進步（未住院）」反而無法獲得保障。</p>
+                `
+            },
+            {
+                year: "2025-2026",
+                era: "民國 114 - 115 年",
+                title: "一日手術司法共識與新一代保單轉型",
+                category: "dispute",
+                tagText: "理賠風暴",
+                summary: "司法實務與評議中心形成高度共識：若手術具備高度住院替代性，保險公司不得單純以「未住院」拒賠。同時，保險市場推出新型「健保協同型」保單，明文提供一日門診手術自費材料額度，爭端逐步走向法規化解套。",
+                details: `
+                    <p>進入 2025 與 2026 年，關於一日手術與實支實付的爭端已積累了大量的司法裁判與評議決定。金融消費評議中心與各級法院形成明確的「客觀常規說」與「合理期待原則」共識：若一項術式在醫學常規上已經普遍轉向門診一日完成（如白內障換水晶體、下鼻甲無線射頻消融等），保險公司若仍死守早期保單的「必須住院」條款，將被認定違背最大善意原則與對價平衡原則，判決多傾向保險公司應合理給付或協議折衷給付。</p>
+                    <h4>市場與產品轉型</h4>
+                    <ul>
+                        <li>新型實支實付商品已陸續改版，明文列入「門診一日手術與處置自費材料/藥物額度」，雖設有獨立限額，但至少提供了明確的理賠依據，讓保戶在面臨一日手術時不再求助無門。</li>
+                        <li>健保署推動「在宅急症照護」等新制，商保亦同步研擬將「在宅住院」視同住院理賠，實支實付險正式朝向多元化、精準化轉型。</li>
+                    </ul>
+                `
+            }
+        ];
+
+        // 渲染時間軸的函數
+        function renderTimeline(filterCategory = "all", searchQuery = "") {
+            const vContainer = document.getElementById("timeline-vertical");
+            const hContainer = document.getElementById("timeline-horizontal");
+            
+            vContainer.innerHTML = "";
+            hContainer.innerHTML = "";
+            
+            // 篩選與搜尋數據
+            const filteredData = timelineData.filter(item => {
+                const matchesFilter = filterCategory === "all" || item.category === filterCategory;
+                const matchesSearch = searchQuery === "" || 
+                    item.title.includes(searchQuery) || 
+                    item.summary.includes(searchQuery) || 
+                    item.year.includes(searchQuery) ||
+                    item.details.includes(searchQuery);
+                return matchesFilter && matchesSearch;
+            });
+
+            if (filteredData.length === 0) {
+                const noResultHtml = `<div style="text-align:center; padding: 40px; color: var(--text-muted); font-size: 15px;">未找到相關史冊記載。</div>`;
+                vContainer.innerHTML = noResultHtml;
+                hContainer.innerHTML = noResultHtml;
+                return;
+            }
+
+            filteredData.forEach(item => {
+                // 1. 渲染縱向節點
+                const vNode = document.createElement("div");
+                vNode.className = "chronicle-node";
+                vNode.innerHTML = `
+                    <div class="node-year-container">
+                        <div class="node-year">${item.year}</div>
+                        <div class="node-badge"></div>
+                    </div>
+                    <div class="node-content cat-${item.category}">
+                        <div class="node-header">
+                            <div class="node-title-group">
+                                <div class="node-title">${item.title}</div>
+                                <div class="node-era">${item.era}</div>
+                            </div>
+                            <span class="node-tag tag-${item.category}">${item.tagText}</span>
+                        </div>
+                        <div class="node-desc">${item.summary}</div>
+                        <div class="node-action-prompt">
+                            <span>📖 展開史冊詳細爭議剖析與自保建議...</span>
+                        </div>
+                    </div>
+                `;
+                // 點擊事件
+                vNode.querySelector(".node-content").addEventListener("click", () => openDrawer(item));
+                vContainer.appendChild(vNode);
+
+                // 2. 渲染橫向節點
+                const hNode = document.createElement("div");
+                hNode.className = "chronicle-node";
+                hNode.innerHTML = `
+                    <div class="node-year-container">
+                        <div class="node-year">${item.year}</div>
+                        <div class="node-badge"></div>
+                    </div>
+                    <div class="node-content cat-${item.category}">
+                        <div class="node-header">
+                            <div class="node-title-group">
+                                <div class="node-title" style="font-size: 16px;">${item.title}</div>
+                                <div class="node-era">${item.era}</div>
+                            </div>
+                        </div>
+                        <div class="node-desc" style="font-size: 13px; line-height: 1.6;">${item.summary}</div>
+                        <div class="node-action-prompt" style="margin-top: 10px;">
+                            <span>📖 詳細剖析...</span>
+                        </div>
+                    </div>
+                `;
+                hNode.querySelector(".node-content").addEventListener("click", () => openDrawer(item));
+                hContainer.appendChild(hNode);
+            });
+        }
+
+        // 打開側邊詳細抽屜
+        function openDrawer(item) {
+            document.getElementById("drawer-year").innerText = item.year;
+            document.getElementById("drawer-era").innerText = item.era;
+            document.getElementById("drawer-title").innerText = item.title;
+            
+            let alertHtml = "";
+            if (item.category === "dispute") {
+                alertHtml = `
+                    <div class="drawer-alert">
+                        <div class="drawer-alert-title">
+                            <span>⚠️</span> 實務理賠攻防要點
+                        </div>
+                        <p>保戶在面對此階段的「一日/門診手術」理賠爭議時，應強烈要求保險公司提出是否有履行『詳細說明義務』，並引用金融消費者保護法之合理期待與誠信原則，主張新穎醫療之高度替代性，不應受限於僵化的住院定義。</p>
+                    </div>
+                `;
+            } else if (item.category === "reform") {
+                alertHtml = `
+                    <div class="drawer-alert" style="border-color: var(--accent-green); background-color: rgba(63, 94, 77, 0.05);">
+                        <div class="drawer-alert-title" style="color: var(--accent-green);">
+                            <span>ℹ️</span> 政策新制自保錦囊
+                        </div>
+                        <p>在新制實施後，投保時務必確認保單契約中對『門診一日手術』的限額配置，並優先挑選無 227 限制、能以合理協議方式比照理賠之商品，以確保未來的門診自費材料能獲得完整轉嫁。</p>
+                    </div>
+                `;
+            }
+
+            document.getElementById("drawer-body").innerHTML = item.details + alertHtml;
+            
+            document.getElementById("drawer-overlay").classList.add("open");
+            document.getElementById("detail-drawer").classList.add("open");
+        }
+
+        // 關閉側邊詳細抽屜
+        function closeDrawer() {
+            document.getElementById("drawer-overlay").classList.remove("open");
+            document.getElementById("detail-drawer").classList.remove("open");
+        }
+
+        // 初始化事件監聽
+        document.addEventListener("DOMContentLoaded", () => {
+            renderTimeline();
+
+            // 1. 分類篩選
+            const filterBtns = document.querySelectorAll(".filter-btn");
+            filterBtns.forEach(btn => {
+                btn.addEventListener("click", (e) => {
+                    filterBtns.forEach(b => b.classList.remove("active"));
+                    btn.classList.add("active");
+                    
+                    const filter = btn.getAttribute("data-filter");
+                    const search = document.getElementById("search-input").value;
+                    renderTimeline(filter, search);
+                });
+            });
+
+            // 2. 搜尋輸入
+            const searchInput = document.getElementById("search-input");
+            searchInput.addEventListener("input", (e) => {
+                const activeFilter = document.querySelector(".filter-btn.active").getAttribute("data-filter");
+                renderTimeline(activeFilter, e.target.value);
+            });
+
+            // 3. 版面切換 (縱向/橫向)
+            const btnVertical = document.getElementById("btn-vertical");
+            const btnHorizontal = document.getElementById("btn-horizontal");
+            const timelineVertical = document.getElementById("timeline-vertical");
+            const timelineHorizontalWrapper = document.getElementById("timeline-horizontal-wrapper");
+
+            btnVertical.addEventListener("click", () => {
+                btnVertical.classList.add("active");
+                btnHorizontal.classList.remove("active");
+                timelineVertical.style.display = "block";
+                timelineHorizontalWrapper.style.display = "none";
+            });
+
+            btnHorizontal.addEventListener("click", () => {
+                btnHorizontal.classList.add("active");
+                btnVertical.classList.remove("active");
+                timelineVertical.style.display = "none";
+                timelineHorizontalWrapper.style.display = "block";
+            });
+
+            // 4. 關閉抽屜
+            document.getElementById("drawer-close").addEventListener("click", closeDrawer);
+            document.getElementById("drawer-overlay").addEventListener("click", closeDrawer);
+        });
+    </script>
+</body>
+</html>

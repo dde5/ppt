@@ -1,0 +1,915 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>資產傳承規劃黑板時間軸</title>
+  <!-- 導入手寫風格字型與繁體中文字型 -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@700&family=Noto+Serif+TC:wght@600;900&family=Playpen+Sans:wght@600&display=swap" rel="stylesheet">
+  <style>
+    /* 全局黑板樣式 */
+    :root {
+      --bg-color: #1a331e; /* 深綠色黑板 */
+      --chalk-white: rgba(255, 255, 255, 0.9);
+      --chalk-yellow: rgba(255, 235, 59, 0.95);
+      --chalk-pink: rgba(255, 64, 129, 0.95);
+      --chalk-blue: rgba(0, 229, 255, 0.95);
+      --chalk-green: rgba(105, 240, 174, 0.95);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: #122114;
+      background-image: 
+        radial-gradient(circle at 50% 50%, #1e3f23 0%, #0d1a10 100%),
+        /* 黑板擦過留下的粉塵粉筆灰質地 */
+        url('data:image/svg+xml;utf8,<svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg"><filter id="noiseFilter"><feTurbulence type="fractalNoise" baseFrequency="0.8" numOctaves="3" stitchTiles="stitch"/></filter><rect width="100%" height="100%" filter="url(%23noiseFilter)" opacity="0.045"/></svg>');
+      font-family: 'Playpen Sans', 'Noto Serif TC', 'DFKai-SB', 'BiauKai', 'KaiTi', serif;
+      color: var(--chalk-white);
+      min-height: 100vh;
+      overflow-x: hidden;
+      padding: 2rem;
+      position: relative;
+    }
+
+    /* 逼真的木質黑板邊框 */
+    .blackboard-frame {
+      border: 24px solid #5c3a21;
+      border-image: linear-gradient(to right, #4a2e1b, #6b4427, #4a2e1b) 24;
+      box-shadow: 
+        inset 0 0 30px rgba(0,0,0,0.8),
+        0 15px 35px rgba(0,0,0,0.6);
+      border-radius: 4px;
+      padding: 2rem;
+      background-color: var(--bg-color);
+      min-height: calc(100vh - 4rem);
+      position: relative;
+    }
+
+    /* 黑板頂部的掛鉤裝飾 */
+    .blackboard-frame::before {
+      content: "";
+      position: absolute;
+      top: -34px;
+      left: 15%;
+      width: 40px;
+      height: 12px;
+      background: #8c8c8c;
+      border-radius: 6px 6px 0 0;
+      box-shadow: 0 4px 6px rgba(0,0,0,0.3);
+    }
+    .blackboard-frame::after {
+      content: "";
+      position: absolute;
+      top: -34px;
+      right: 15%;
+      width: 40px;
+      height: 12px;
+      background: #8c8c8c;
+      border-radius: 6px 6px 0 0;
+      box-shadow: 0 4px 6px rgba(0,0,0,0.3);
+    }
+
+    /* 粉筆槽槽木 */
+    .chalk-tray {
+      position: absolute;
+      bottom: -32px;
+      left: 5%;
+      width: 90%;
+      height: 14px;
+      background: #412817;
+      border-bottom: 4px solid #2d1c10;
+      box-shadow: 0 8px 10px rgba(0,0,0,0.5);
+      z-index: 10;
+    }
+
+    /* 托盤上的小粉筆與黑板擦 */
+    .chalk-item {
+      position: absolute;
+      bottom: 4px;
+      width: 45px;
+      height: 8px;
+      border-radius: 2px;
+      filter: drop-shadow(1px 2px 1px rgba(0,0,0,0.4));
+    }
+    .chalk-white { left: 10%; background: #fff; transform: rotate(3deg); }
+    .chalk-yellow { left: 18%; background: #ffee55; transform: rotate(-5deg); }
+    .chalk-pink { left: 24%; background: #ff4081; transform: rotate(1deg); }
+    .chalk-blue { left: 30%; background: #00e5ff; transform: rotate(-2deg); }
+    .eraser {
+      position: absolute;
+      bottom: 4px;
+      right: 10%;
+      width: 75px;
+      height: 20px;
+      background: #d7ccc8;
+      border-top: 6px solid #5d4037;
+      border-radius: 3px;
+      transform: rotate(2deg);
+      box-shadow: 0 4px 5px rgba(0,0,0,0.4);
+    }
+
+    /* 標題區樣式 - 粉筆質感文字 */
+    header {
+      text-align: center;
+      margin-bottom: 2rem;
+      border-bottom: 2px dashed rgba(255,255,255,0.25);
+      padding-bottom: 1.5rem;
+      position: relative;
+    }
+
+    h1 {
+      font-size: 2.8rem;
+      font-weight: 900;
+      letter-spacing: 2px;
+      text-shadow: 
+        0 0 2px var(--chalk-white),
+        0 0 6px rgba(255,255,255,0.4);
+      display: inline-block;
+      transform: rotate(-0.5deg);
+    }
+
+    .subtitle {
+      font-family: 'Caveat', cursive;
+      font-size: 1.6rem;
+      color: var(--chalk-yellow);
+      margin-top: 0.5rem;
+      text-shadow: 0 0 4px rgba(255,235,59,0.4);
+    }
+
+    /* 方案選擇切換 Tab (粉筆手畫風格按鈕) */
+    .tabs-container {
+      display: flex;
+      justify-content: center;
+      gap: 1.5rem;
+      margin-bottom: 3rem;
+      flex-wrap: wrap;
+    }
+
+    .tab-btn {
+      background: transparent;
+      border: 2px dashed rgba(255,255,255,0.5);
+      color: var(--chalk-white);
+      padding: 0.8rem 1.8rem;
+      font-size: 1.2rem;
+      cursor: pointer;
+      border-radius: 6px;
+      transition: all 0.2s ease;
+      font-family: inherit;
+      transform: rotate(var(--rot, 0deg));
+      position: relative;
+      filter: url(#chalk-filter); /* 套用手繪風不規則濾鏡 */
+    }
+
+    .tab-btn:hover {
+      border-color: var(--chalk-yellow);
+      color: var(--chalk-yellow);
+      transform: scale(1.03) rotate(var(--rot, 0deg));
+      text-shadow: 0 0 3px var(--chalk-yellow);
+    }
+
+    .tab-btn.active {
+      border: 3px solid var(--chalk-yellow);
+      color: var(--chalk-yellow);
+      font-weight: bold;
+      text-shadow: 0 0 4px var(--chalk-yellow);
+      box-shadow: inset 0 0 8px rgba(255,235,59,0.15);
+    }
+
+    /* 傳承模式背景描述 */
+    .mode-intro {
+      max-width: 800px;
+      margin: 0 auto 2.5rem auto;
+      text-align: center;
+      font-size: 1.15rem;
+      line-height: 1.6;
+      border: 1px dashed rgba(255,255,255,0.15);
+      padding: 1rem;
+      border-radius: 8px;
+      color: #b9cfbc;
+      position: relative;
+    }
+
+    /* 時間軸主容器 */
+    .timeline-wrapper {
+      position: relative;
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 2rem 0;
+    }
+
+    /* 時間軸中央主幹粉筆線 */
+    .timeline-line {
+      position: absolute;
+      left: 50%;
+      top: 0;
+      bottom: 0;
+      width: 4px;
+      background: rgba(255,255,255,0.2);
+      border-left: 2px dashed rgba(255,255,255,0.4);
+      transform: translateX(-50%);
+    }
+
+    /* 時間軸節點卡片 */
+    .timeline-node {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 4.5rem;
+      position: relative;
+      width: 100%;
+    }
+
+    /* 左右交錯配置 */
+    .timeline-node:nth-child(even) {
+      flex-direction: row-reverse;
+    }
+
+    .node-content {
+      width: 45%;
+      border: 2px solid var(--chalk-white);
+      border-radius: 8px;
+      padding: 1.5rem;
+      background: rgba(26, 51, 30, 0.85);
+      box-shadow: 0 8px 20px rgba(0,0,0,0.4);
+      position: relative;
+      transition: transform 0.3s ease, border-color 0.3s ease;
+      filter: url(#chalk-filter);
+    }
+
+    .node-content:hover {
+      transform: translateY(-5px) scale(1.01);
+    }
+
+    /* 節點的時間標籤 (手寫黑邊文字) */
+    .node-time {
+      font-family: 'Caveat', cursive;
+      font-size: 1.8rem;
+      color: var(--chalk-yellow);
+      margin-bottom: 0.5rem;
+      display: block;
+      text-shadow: 0 0 3px rgba(255,235,59,0.3);
+    }
+
+    .node-title {
+      font-size: 1.35rem;
+      margin-bottom: 0.8rem;
+      font-weight: 700;
+      border-bottom: 1px dashed rgba(255,255,255,0.3);
+      padding-bottom: 0.4rem;
+    }
+
+    .node-desc {
+      font-size: 1.05rem;
+      line-height: 1.6;
+      color: rgba(255,255,255,0.85);
+    }
+
+    .node-desc ul {
+      margin-top: 0.5rem;
+      padding-left: 1.2rem;
+    }
+
+    .node-desc li {
+      margin-bottom: 0.4rem;
+    }
+
+    /* 中央節點圈圈 */
+    .node-circle {
+      position: absolute;
+      left: 50%;
+      top: 20px;
+      width: 32px;
+      height: 32px;
+      background: var(--bg-color);
+      border: 3px solid var(--chalk-white);
+      border-radius: 50%;
+      transform: translateX(-50%);
+      z-index: 5;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.9rem;
+      font-weight: bold;
+      transition: all 0.3s ease;
+    }
+
+    /* 卡片的引導箭頭 (SVG 模擬手繪箭頭) */
+    .node-arrow {
+      position: absolute;
+      top: 25px;
+      width: 40px;
+      height: 10px;
+      fill: none;
+      stroke: var(--chalk-white);
+      stroke-width: 2px;
+      stroke-dasharray: 4;
+    }
+
+    .timeline-node:nth-child(odd) .node-arrow {
+      right: -42px;
+      transform: scaleX(-1);
+    }
+
+    .timeline-node:nth-child(even) .node-arrow {
+      left: -42px;
+    }
+
+    /* 不同模式下的粉筆主題色渲染 */
+    /* 裸奔傳承 (紅色警示風格) */
+    body.mode-naked {
+      --chalk-accent: var(--chalk-pink);
+    }
+    body.mode-naked .tab-btn.active {
+      border-color: var(--chalk-pink);
+      color: var(--chalk-pink);
+      text-shadow: 0 0 4px var(--chalk-pink);
+    }
+    body.mode-naked .node-circle {
+      border-color: var(--chalk-pink);
+      color: var(--chalk-pink);
+      box-shadow: 0 0 8px rgba(255, 64, 129, 0.4);
+    }
+    body.mode-naked .node-content {
+      border-color: rgba(255, 64, 129, 0.6);
+    }
+    body.mode-naked .node-time {
+      color: var(--chalk-pink);
+    }
+    body.mode-naked .chalk-highlight {
+      color: var(--chalk-pink);
+      text-shadow: 0 0 2px rgba(255, 64, 129, 0.4);
+    }
+
+    /* 信託傳承 (藍色穩健風格) */
+    body.mode-trust {
+      --chalk-accent: var(--chalk-blue);
+    }
+    body.mode-trust .tab-btn.active {
+      border-color: var(--chalk-blue);
+      color: var(--chalk-blue);
+      text-shadow: 0 0 4px var(--chalk-blue);
+    }
+    body.mode-trust .node-circle {
+      border-color: var(--chalk-blue);
+      color: var(--chalk-blue);
+      box-shadow: 0 0 8px rgba(0, 229, 255, 0.4);
+    }
+    body.mode-trust .node-content {
+      border-color: rgba(0, 229, 255, 0.6);
+    }
+    body.mode-trust .node-time {
+      color: var(--chalk-blue);
+    }
+    body.mode-trust .chalk-highlight {
+      color: var(--chalk-blue);
+      text-shadow: 0 0 2px rgba(0, 229, 255, 0.4);
+    }
+
+    /* 保單與身份差傳承 (綠色安全風格) */
+    body.mode-insurance {
+      --chalk-accent: var(--chalk-green);
+    }
+    body.mode-insurance .tab-btn.active {
+      border-color: var(--chalk-green);
+      color: var(--chalk-green);
+      text-shadow: 0 0 4px var(--chalk-green);
+    }
+    body.mode-insurance .node-circle {
+      border-color: var(--chalk-green);
+      color: var(--chalk-green);
+      box-shadow: 0 0 8px rgba(105, 240, 174, 0.4);
+    }
+    body.mode-insurance .node-content {
+      border-color: rgba(105, 240, 174, 0.6);
+    }
+    body.mode-insurance .node-time {
+      color: var(--chalk-green);
+    }
+    body.mode-insurance .chalk-highlight {
+      color: var(--chalk-green);
+      text-shadow: 0 0 2px rgba(105, 240, 174, 0.4);
+    }
+
+    /* 強調用粉筆亮點文字 */
+    .chalk-highlight {
+      font-weight: bold;
+      transition: color 0.3s ease;
+    }
+    
+    .bad-news {
+      color: var(--chalk-pink) !important;
+      text-shadow: 0 0 2px rgba(255, 64, 129, 0.3);
+    }
+
+    .good-news {
+      color: var(--chalk-green) !important;
+      text-shadow: 0 0 2px rgba(105, 240, 174, 0.3);
+    }
+
+    /* 右下角互動儀表板 (SVG 繪製的雷達對比圖) */
+    .chalkboard-dashboard {
+      max-width: 900px;
+      margin: 3rem auto 1rem auto;
+      border: 3px dashed rgba(255,255,255,0.3);
+      padding: 2rem;
+      border-radius: 12px;
+      background: rgba(15, 30, 17, 0.9);
+      filter: url(#chalk-filter);
+      display: flex;
+      align-items: center;
+      justify-content: space-around;
+      flex-wrap: wrap;
+      gap: 2rem;
+    }
+
+    .chart-container {
+      width: 320px;
+      height: 320px;
+      position: relative;
+    }
+
+    .dashboard-stats {
+      flex: 1;
+      min-width: 300px;
+    }
+
+    .stat-row {
+      margin-bottom: 1.5rem;
+    }
+
+    .stat-label {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 0.5rem;
+      font-size: 1.1rem;
+    }
+
+    .stat-bar-outer {
+      width: 100%;
+      height: 12px;
+      border: 1px solid rgba(255,255,255,0.4);
+      border-radius: 6px;
+      padding: 1px;
+      background: rgba(0,0,0,0.3);
+    }
+
+    .stat-bar-inner {
+      height: 100%;
+      background: var(--chalk-accent, var(--chalk-white));
+      border-radius: 4px;
+      width: 0%;
+      transition: width 0.8s cubic-bezier(0.1, 0.8, 0.2, 1), background 0.3s ease;
+      box-shadow: 0 0 8px var(--chalk-accent, var(--chalk-white));
+    }
+
+    .dashboard-title {
+      font-size: 1.5rem;
+      color: var(--chalk-yellow);
+      margin-bottom: 1rem;
+      text-align: center;
+      text-shadow: 0 0 3px rgba(255,235,59,0.3);
+      width: 100%;
+    }
+
+    /* 切換粉塵拂過動畫特效 */
+    .dust-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(255,255,255,0.25);
+      z-index: 100;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.4s ease;
+    }
+    .dust-overlay.active {
+      animation: dustSweep 0.5s ease-in-out;
+    }
+
+    @keyframes dustSweep {
+      0% { opacity: 0; filter: blur(0px); }
+      50% { opacity: 1; background: rgba(255,255,255,0.4); filter: blur(5px); }
+      100% { opacity: 0; filter: blur(0px); }
+    }
+
+    /* 手寫簽名/落款裝飾 */
+    .footer-signature {
+      text-align: right;
+      font-family: 'Caveat', cursive;
+      font-size: 1.5rem;
+      color: rgba(255,255,255,0.4);
+      margin-top: 3rem;
+      padding-top: 1rem;
+      border-top: 1px dashed rgba(255,255,255,0.15);
+    }
+
+    /* 響應式優化 */
+    @media (max-width: 768px) {
+      body {
+        padding: 0.5rem;
+      }
+      .blackboard-frame {
+        border-width: 12px;
+        padding: 1rem;
+      }
+      h1 {
+        font-size: 1.8rem;
+      }
+      .timeline-line {
+        left: 15px;
+      }
+      .timeline-node {
+        flex-direction: column !important;
+        margin-bottom: 3rem;
+      }
+      .node-content {
+        width: 100%;
+        margin-left: 35px;
+      }
+      .node-circle {
+        left: 15px;
+        transform: translateX(-50%);
+      }
+      .node-arrow {
+        display: none;
+      }
+      .chalkboard-dashboard {
+        flex-direction: column;
+        padding: 1rem;
+      }
+      .chart-container {
+        width: 260px;
+        height: 260px;
+      }
+    }
+  </style>
+</head>
+<body class="mode-naked">
+
+  <!-- SVG 手繪不規則濾鏡定義 -->
+  <svg style="position: absolute; width: 0; height: 0;">
+    <defs>
+      <filter id="chalk-filter">
+        <!-- 藉由噪點扭曲完美的向量邊界，創造手寫粉筆的粗糙與稍微抖動質感 -->
+        <feTurbulence type="fractalNoise" baseFrequency="0.04" numOctaves="3" result="noise" />
+        <feDisplacementMap in="SourceGraphic" in2="noise" scale="3.5" xChannelSelector="R" yChannelSelector="G" />
+      </filter>
+    </defs>
+  </svg>
+
+  <!-- 粉塵切換遮罩 -->
+  <div class="dust-overlay" id="dustOverlay"></div>
+
+  <div class="blackboard-frame">
+    
+    <!-- 標題 -->
+    <header>
+      <h1>資產傳承規劃與執行效果對照</h1>
+      <div class="subtitle">Different paths lead to different destinies...</div>
+    </header>
+
+    <!-- 模式切換按鈕 -->
+    <div class="tabs-container">
+      <button class="tab-btn active" onclick="switchMode('naked', this)" style="--rot: -1.5deg;">方案 A：裸奔式傳承</button>
+      <button class="tab-btn" onclick="switchMode('trust', this)" style="--rot: 1deg;">方案 B：遺囑信託與百年信託</button>
+      <button class="tab-btn" onclick="switchMode('insurance', this)" style="--rot: -0.8deg;">方案 C：倍數保費與身份差規劃</button>
+    </div>
+
+    <!-- 方案介紹 -->
+    <div class="mode-intro" id="modeIntro">
+      正在加載方案內容...
+    </div>
+
+    <!-- 時間軸 -->
+    <div class="timeline-wrapper">
+      <div class="timeline-line"></div>
+      <div id="timelineContainer">
+        <!-- 動態渲染時間軸節點 -->
+      </div>
+    </div>
+
+    <!-- 互動儀表板 -->
+    <div class="chalkboard-dashboard">
+      <div class="dashboard-title">傳承策略效益指標分析 (Chalk Chart)</div>
+      
+      <!-- SVG 手繪風格五角雷達圖 -->
+      <div class="chart-container">
+        <svg viewBox="0 0 200 200" width="100%" height="100%" style="filter: url(#chalk-filter);">
+          <!-- 雷達圖背景網格 (粉筆虛線) -->
+          <polygon points="100,20 180,75 150,165 50,165 20,75" fill="none" stroke="rgba(255,255,255,0.15)" stroke-width="1" stroke-dasharray="3"/>
+          <polygon points="100,50 160,90 135,150 65,150 40,90" fill="none" stroke="rgba(255,255,255,0.15)" stroke-width="1" stroke-dasharray="3"/>
+          <polygon points="100,80 130,105 120,135 80,135 70,105" fill="none" stroke="rgba(255,255,255,0.15)" stroke-width="1" stroke-dasharray="3"/>
+          
+          <!-- 雷達軸線 -->
+          <line x1="100" y1="100" x2="100" y2="20" stroke="rgba(255,255,255,0.2)" stroke-width="1.5" stroke-dasharray="2"/>
+          <line x1="100" y1="100" x2="180" y2="75" stroke="rgba(255,255,255,0.2)" stroke-width="1.5" stroke-dasharray="2"/>
+          <line x1="100" y1="100" x2="150" y2="165" stroke="rgba(255,255,255,0.2)" stroke-width="1.5" stroke-dasharray="2"/>
+          <line x1="100" y1="100" x2="50" y2="165" stroke="rgba(255,255,255,0.2)" stroke-width="1.5" stroke-dasharray="2"/>
+          <line x1="100" y1="100" x2="20" y2="75" stroke="rgba(255,255,255,0.2)" stroke-width="1.5" stroke-dasharray="2"/>
+
+          <!-- 軸線手寫文字 -->
+          <text x="100" y="15" fill="#fff" font-size="8" text-anchor="middle">節稅效果</text>
+          <text x="185" y="78" fill="#fff" font-size="8" text-anchor="start">掌控權</text>
+          <text x="155" y="175" fill="#fff" font-size="8" text-anchor="start">流程流速</text>
+          <text x="45" y="175" fill="#fff" font-size="8" text-anchor="end">防揮霍</text>
+          <text x="15" y="78" fill="#fff" font-size="8" text-anchor="end">跨境防禦</text>
+
+          <!-- 動態繪製數據多邊形 -->
+          <polygon id="radarPolygon" points="100,100 100,100 100,100 100,100 100,100" 
+                   fill="none" stroke="var(--chalk-accent)" stroke-width="3" 
+                   style="transition: points 0.6s cubic-bezier(0.1, 0.8, 0.2, 1), stroke 0.3s ease; filter: drop-shadow(0 0 4px var(--chalk-accent));"/>
+        </svg>
+      </div>
+
+      <!-- 進度條數據對照 -->
+      <div class="dashboard-stats">
+        <div class="stat-row">
+          <div class="stat-label">
+            <span>節稅與資產放大效益 (Tax Saving & Multiplier)</span>
+            <span id="statSavingVal">0%</span>
+          </div>
+          <div class="stat-bar-outer">
+            <div class="stat-bar-inner" id="statSavingBar"></div>
+          </div>
+        </div>
+        <div class="stat-row">
+          <div class="stat-label">
+            <span>傳承控制與分配主導權 (Inheritance Control)</span>
+            <span id="statControlVal">0%</span>
+          </div>
+          <div class="stat-bar-outer">
+            <div class="stat-bar-inner" id="statControlBar"></div>
+          </div>
+        </div>
+        <div class="stat-row">
+          <div class="stat-label">
+            <span>繼承流程流速/抗凍結性 (Liquidity & Speed)</span>
+            <span id="statSpeedVal">0%</span>
+          </div>
+          <div class="stat-bar-outer">
+            <div class="stat-bar-inner" id="statSpeedBar"></div>
+          </div>
+        </div>
+        <div class="stat-row">
+          <div class="stat-label">
+            <span>下一代防揮霍保護力 (Anti-spendthrift Protection)</span>
+            <span id="statAntiVal">0%</span>
+          </div>
+          <div class="stat-bar-outer">
+            <div class="stat-bar-inner" id="statAntiBar"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 落款 -->
+    <div class="footer-signature">
+      Classroom Blackboard - Law & Tax Education Center, 2026
+    </div>
+
+    <!-- 粉筆托木槽裝飾 -->
+    <div class="chalk-tray">
+      <div class="chalk-item chalk-white"></div>
+      <div class="chalk-item chalk-yellow"></div>
+      <div class="chalk-item chalk-pink"></div>
+      <div class="chalk-item chalk-blue"></div>
+      <div class="eraser"></div>
+    </div>
+
+  </div>
+
+  <script>
+    // 傳承規劃數據庫
+    const timelineData = {
+      naked: {
+        intro: "<strong>裸奔式傳承：</strong>生前不做特別安排，身故後直接按民法法定財產與繼承法分配。這是最普遍的現狀，但也最容易遭遇資產凍結、高額遺產稅與特留分找補糾紛。",
+        stats: { saving: 15, control: 20, speed: 10, anti: 5, border: 15 },
+        radarPoints: {
+          // 順序：節稅效果, 掌控權, 流程流速, 防揮霍, 跨境防禦
+          // 中心點 100, 100
+          saving: [100, 88],   // 15%
+          control: [116, 90],  // 20%
+          speed: [105, 106],   // 10%
+          anti: [97, 103],     // 5%
+          border: [88, 96]     // 15%
+        },
+        nodes: [
+          {
+            time: "生前 (規劃期)",
+            title: "無動作或僅有一般性置產",
+            desc: "資產多登記在自己名下，主要為台灣不動產及銀行存款。無進行架構重組，缺乏債務隔離防禦。名下所有權權益極大，毫無防火牆。"
+          },
+          {
+            time: "身故當下 (資產凍結)",
+            title: "帳戶全面凍結與查調",
+            desc: "銀行存款與金融資產<span class='chalk-highlight bad-news'>立刻遭全面凍結</span>。繼承人無法直接提領存款。若無預留遺產稅源，子女必須自行籌措數百萬現金「代墊遺產稅」才能解鎖財產移轉。"
+          },
+          {
+            time: "身故後 6 個月 (申報與糾紛)",
+            title: "遺產申報與協議分割攻防",
+            desc: "繼承人被迫面臨遺產分割協議。名下不動產常因共有人意見不合落入公同共有。依法受<span class='chalk-highlight bad-news'>民法特留分限制</span>，子女為爭奪特留分找補金、或因遺產分配不均在法庭近身肉搏。"
+          },
+          {
+            time: "身故後數年 (延續期)",
+            title: "家產流失與下一代揮霍",
+            desc: "財產一次性且無防護地分配給子女，極易在短時間內因揮霍、投資失敗或遭配偶離婚分財產而消逝。若是跨國資產，美籍子女將面臨美國遺產稅申報及 Goodman 三角地雷。"
+          }
+        ]
+      },
+      trust: {
+        intro: "<strong>遺囑信託與百年信託：</strong>生前設立意定監護，搭配遺囑執行人與不可撤銷/自益/他益信託。這能有效防止子女揮霍、保留本金，並確保身故後信託按時撥付，但需注意信託孳息與股權交易的稅負壓力。",
+        stats: { saving: 60, control: 90, speed: 70, anti: 95, border: 65 },
+        radarPoints: {
+          saving: [100, 52],   // 60%
+          control: [172, 775], // 90% (對應 172, 77.5)
+          speed: [135, 145],   // 70%
+          anti: [52, 161],     // 95%
+          border: [48, 83]     // 65%
+        },
+        nodes: [
+          {
+            time: "生前 (信託設立)",
+            title: "意定監護、公證遺囑與信託架構",
+            desc: "設立意定監護以預防高齡失智失能。立下<span class='chalk-highlight good-news'>公證遺囑</span>並指定遺囑執行人。將不動產、股權交付信託，約定本金自益、孳息他益，或設計<span class='chalk-highlight good-news'>連續受益人信託</span>保全家產。"
+          },
+          {
+            time: "身故當下 (無縫接軌)",
+            title: "資產由受託人繼續管理，免遭凍結",
+            desc: "信託資產具有獨立性，<span class='chalk-highlight good-news'>不因委託人身故而凍結</span>。信託專戶內存款與收益可直接啟動支付遺產稅。信託依合同約定持續運作，保障家族生存金正常撥付。"
+          },
+          {
+            time: "身故後 6 個月 (定向給付)",
+            title: "遺囑執行人一條龍，抗衡特留分",
+            desc: "由公證遺囑與遺囑執行人主導分割，抗衡部分特留分主張。信託本金名義上不屬於遺產，受託人嚴格按照信託契約分配權益，免去繼承人間複雜的不動產共有權分割爭議。"
+          },
+          {
+            time: "身故後數年 (防護傘運作)",
+            title: "按月發放零用金，鎖死揮霍空間",
+            desc: "信託如「百年大樹」，子女僅能領取定期配息（零用金），<span class='chalk-highlight good-news'>無權處分信託本金</span>。有效防範敗家子、惡意配偶奪產，達成代代傳承。但需申報並負擔年度信託所得稅。"
+          }
+        ]
+      },
+      insurance: {
+        intro: "<strong>高額壽險與身份差傳承：</strong>生前配置倍數保額人壽險，結合台美雙重國籍身分特點進行「身分差節稅」設計。最適合有跨國美籍子女的家庭，既能快速預留龐大稅源，亦能合法突破最低稅負制與避開美國贈與稅。",
+        stats: { saving: 95, control: 75, speed: 90, anti: 60, border: 90 },
+        radarPoints: {
+          saving: [100, 24],   // 95%
+          control: [160, 81],  // 75%
+          speed: [145, 158],   // 90%
+          anti: [70, 139],     // 60%
+          border: [28, 77]     // 90%
+        },
+        nodes: [
+          {
+            time: "生前 (槓桿與身份規劃)",
+            title: "要被同一、指定美籍子女為受益人",
+            desc: "由非美籍的台灣父母作為要保人與被保險人，指定「美籍但非台灣稅務居民」的子女為受益人。生前繳納保費，以保單高度財務槓桿<span class='chalk-highlight good-news'>鎖定高額死亡給付</span>。"
+          },
+          {
+            time: "身故當下 (理賠金免稅速撥)",
+            title: "保險理賠金不計入遺產，快速撥付",
+            desc: "被保人身故後，理賠金不列入台灣遺產（保險法 § 112 條），直接由保險公司發放給受益人。這筆資金<span class='chalk-highlight good-news'>抗凍結且流速極快</span>，繼承人可在數週內獲得千萬現金具備充足的遺產稅源。"
+          },
+          {
+            time: "身故後 6 個月 (身分差雙向免稅)",
+            title: "突破台灣最低稅負，豁免美國贈與稅",
+            desc: "因受益人非台灣居住者，理賠給付<span class='chalk-highlight good-news'>不受台灣 3,740 萬最低稅負制限制</span>，全額免所得稅。因要保人非美籍，身故理賠在美國視為海外贈與，受益人收受海外贈與<span class='chalk-highlight good-news'>豁免美國贈與稅</span>。"
+          },
+          {
+            time: "身故後數年 (跨境資產平穩)",
+            title: "資產完全跨境移轉，注意 PFIC 避坑",
+            desc: "千萬理賠金已合法、安全地轉移至美籍子女名下。需注意：美籍人士切勿購買台灣投資型境外保單，以免其帳戶連結非美基金被美國 IRS 判定為 PFIC，面臨 10,000 美元以上的罰鍰與懲罰性稅率。"
+          }
+        ]
+      }
+    };
+
+    // 切換模式函數
+    function switchMode(mode, btnElement) {
+      // 播放粉塵拂過動畫
+      const dust = document.getElementById('dustOverlay');
+      dust.classList.add('active');
+      
+      // 更新 Tabs
+      document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+      btnElement.classList.add('active');
+
+      setTimeout(() => {
+        // 切換 Body class
+        document.body.className = `mode-${mode}`;
+        
+        // 渲染新數據
+        renderContent(mode);
+        updateDashboard(mode);
+        
+        dust.classList.remove('active');
+      }, 250); // 動態切換延遲以匹配黑板拂過轉場
+    }
+
+    // 渲染時間軸與內容
+    function renderContent(mode) {
+      const data = timelineData[mode];
+      
+      // 方案介紹
+      document.getElementById('modeIntro').innerHTML = data.intro;
+
+      // 時間軸節點
+      const container = document.getElementById('timelineContainer');
+      container.innerHTML = '';
+
+      data.nodes.forEach((node, index) => {
+        const nodeDiv = document.createElement('div');
+        nodeDiv.className = 'timeline-node';
+
+        // 節點圈圈 (chalk step)
+        const circle = document.createElement('div');
+        circle.className = 'node-circle';
+        circle.innerText = index + 1;
+
+        // 導向箭頭 (手繪風)
+        const arrowSvg = `
+          <svg class="node-arrow" viewBox="0 0 40 10">
+            <path d="M0,5 Q20,2 35,5 M30,1 L37,5 L30,9" />
+          </svg>
+        `;
+
+        // 內容卡片
+        const content = document.createElement('div');
+        content.className = 'node-content';
+        content.innerHTML = `
+          <span class="node-time">${node.time}</span>
+          <div class="node-title">${node.title}</div>
+          <div class="node-desc">${node.desc}</div>
+          ${arrowSvg}
+        `;
+
+        nodeDiv.appendChild(circle);
+        nodeDiv.appendChild(content);
+        container.appendChild(nodeDiv);
+      });
+    }
+
+    // 更新儀表板數據與雷達圖
+    function updateDashboard(mode) {
+      const data = timelineData[mode];
+      const stats = data.stats;
+
+      // 更新進度條值與寬度
+      const statMap = {
+        Saving: stats.saving,
+        Control: stats.control,
+        Speed: stats.speed,
+        Anti: stats.anti
+      };
+
+      for (const [key, value] of Object.entries(statMap)) {
+        const valSpan = document.getElementById(`stat${key}Val`);
+        const barInner = document.getElementById(`stat${key}Bar`);
+        
+        valSpan.innerText = `${value}%`;
+        barInner.style.width = `${value}%`;
+      }
+
+      // 更新 SVG 雷達圖的多邊形頂點
+      const points = data.radarPoints;
+      // 雷達點順序：節節、掌控、流速、防揮霍、跨境防禦
+      // 對應頂點：1 (100, y1), 2 (x2, y2), 3 (x3, y3), 4 (x4, y4), 5 (x5, y5)
+      // 我們動態調整 polygon 的 points 屬性
+      const p1 = calculatePoint(100, 100, 20, 100, stats.saving);
+      const p2 = calculatePoint(100, 100, 180, 75, stats.control);
+      const p3 = calculatePoint(100, 100, 150, 165, stats.speed);
+      const p4 = calculatePoint(100, 100, 50, 165, stats.anti);
+      const p5 = calculatePoint(100, 100, 20, 75, stats.border);
+
+      const polygonStr = `${p1.x},${p1.y} ${p2.x},${p2.y} ${p3.x},${p3.y} ${p4.x},${p4.y} ${p5.x},${p5.y}`;
+      document.getElementById('radarPolygon').setAttribute('points', polygonStr);
+    }
+
+    // 向量插值計算雷達圖頂點坐標
+    // center: (100, 100). target: 軸線最大值的坐標. percentage: 該指標百分比 (0-100)
+    function calculatePoint(cx, cy, tx, ty, percentage) {
+      const ratio = percentage / 100;
+      return {
+        x: cx + (tx - cx) * ratio,
+        y: cy + (ty - cy) * ratio
+      };
+    }
+
+    // 初始化加載「裸奔傳承」
+    window.onload = () => {
+      renderContent('naked');
+      updateDashboard('naked');
+    };
+  </script>
+</body>
+</html>
