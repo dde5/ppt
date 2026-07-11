@@ -1,0 +1,1626 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>一日手術與護理排班之醫療險理賠爭議指南</title>
+    <!-- 引入高品質字型 -->
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300;400;500;700;900&family=Outfit:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <!-- FontAwesome 圖標 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        /* CSS 變數定義：建立專屬、和諧的霓虹暗黑設計系統 */
+        :root {
+            --bg-dark: #070913;
+            --card-bg: rgba(16, 22, 40, 0.65);
+            --border-glow: rgba(0, 242, 254, 0.15);
+            --primary-blue: #00f2fe;
+            --primary-purple: #9b51e0;
+            --accent-green: #00f5a0;
+            --accent-red: #ff4e50;
+            --accent-orange: #ff9f43;
+            --text-light: #f1f2f6;
+            --text-muted: #a4b0be;
+            --font-main: 'Noto Sans TC', sans-serif;
+            --font-eng: 'Outfit', sans-serif;
+        }
+
+        /* 重設與滾動條 */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: var(--font-main);
+            background-color: var(--bg-dark);
+            color: var(--text-light);
+            line-height: 1.6;
+            overflow-x: hidden;
+            background-image: 
+                radial-gradient(circle at 10% 20%, rgba(0, 242, 254, 0.08) 0%, transparent 40%),
+                radial-gradient(circle at 90% 80%, rgba(155, 81, 224, 0.08) 0%, transparent 45%);
+            background-attachment: fixed;
+        }
+
+        /* 隱藏滾動條樣式，但保持功能 */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: var(--bg-dark);
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--primary-blue);
+        }
+
+        /* 主容器 */
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 24px;
+        }
+
+        /* 英雄區 (Hero Section) */
+        header {
+            min-height: 85vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            padding: 80px 0;
+            text-align: center;
+            /* 引用產生的背景圖，並以 CSS 流光漸層作為 Fallback 混合 */
+            background-image: linear-gradient(180deg, rgba(7, 9, 19, 0.2) 0%, var(--bg-dark) 100%), 
+                              url('C:/Users/User/.gemini/antigravity-cli/brain/94a88038-9889-4a44-a697-2203383af852/med_insurance_bg_1783760733595.jpg');
+            background-size: cover;
+            background-position: center;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        /* 玻璃擬態遮罩 */
+        .hero-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: radial-gradient(circle at 50% 50%, rgba(7, 9, 19, 0.4) 0%, var(--bg-dark) 95%);
+            z-index: 1;
+        }
+
+        .hero-content {
+            position: relative;
+            z-index: 2;
+            max-width: 900px;
+            animation: fadeInUp 1.2s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .badge {
+            background: linear-gradient(90deg, rgba(0, 242, 254, 0.15) 0%, rgba(155, 81, 224, 0.15) 100%);
+            border: 1px solid rgba(0, 242, 254, 0.4);
+            color: var(--primary-blue);
+            padding: 6px 16px;
+            border-radius: 50px;
+            font-size: 14px;
+            font-weight: 500;
+            letter-spacing: 1px;
+            display: inline-block;
+            margin-bottom: 24px;
+            text-transform: uppercase;
+            box-shadow: 0 0 15px rgba(0, 242, 254, 0.2);
+        }
+
+        h1 {
+            font-size: clamp(2.5rem, 5vw, 4.2rem);
+            font-weight: 900;
+            letter-spacing: -0.5px;
+            line-height: 1.2;
+            margin-bottom: 24px;
+            background: linear-gradient(135deg, #ffffff 30%, #a4b0be 70%, var(--primary-blue) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .lead {
+            font-size: clamp(1.1rem, 2vw, 1.35rem);
+            color: var(--text-muted);
+            font-weight: 300;
+            max-width: 750px;
+            margin: 0 auto 40px auto;
+        }
+
+        .cta-group {
+            display: flex;
+            gap: 16px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 16px 32px;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 600;
+            text-decoration: none;
+            transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary-blue) 0%, var(--primary-purple) 100%);
+            color: #070913;
+            border: none;
+            box-shadow: 0 4px 20px rgba(0, 242, 254, 0.3);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 30px rgba(0, 242, 254, 0.5);
+            color: #ffffff;
+        }
+
+        .btn-secondary {
+            background: rgba(255, 255, 255, 0.05);
+            color: var(--text-light);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+        }
+
+        .btn-secondary:hover {
+            background: rgba(255, 255, 255, 0.1);
+            border-color: var(--primary-blue);
+            transform: translateY(-3px);
+        }
+
+        /* 區塊標題 */
+        .section-title {
+            text-align: center;
+            margin-bottom: 60px;
+            position: relative;
+        }
+
+        .section-title h2 {
+            font-size: 2.2rem;
+            font-weight: 800;
+            margin-bottom: 12px;
+            background: linear-gradient(90deg, #fff, var(--primary-blue));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .section-title p {
+            color: var(--text-muted);
+            font-size: 1.1rem;
+            font-weight: 300;
+        }
+
+        /* 互動式因果流程圖 */
+        .flow-section {
+            padding: 100px 0;
+            background: rgba(7, 9, 19, 0.5);
+            position: relative;
+        }
+
+        .flow-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 24px;
+            position: relative;
+        }
+
+        .flow-card {
+            background: var(--card-bg);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            padding: 32px;
+            border-radius: 20px;
+            backdrop-filter: blur(10px);
+            position: relative;
+            transition: all 0.4s ease;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+        }
+
+        .flow-card:hover {
+            border-color: var(--primary-blue);
+            transform: translateY(-5px);
+            box-shadow: 0 15px 30px rgba(0, 242, 254, 0.1);
+        }
+
+        .flow-num {
+            font-family: var(--font-eng);
+            font-size: 4rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, rgba(0, 242, 254, 0.2) 0%, rgba(155, 81, 224, 0.02) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            position: absolute;
+            top: 10px;
+            right: 20px;
+            line-height: 1;
+            pointer-events: none;
+        }
+
+        .flow-icon {
+            font-size: 2.2rem;
+            margin-bottom: 20px;
+            background: linear-gradient(135deg, var(--primary-blue), var(--primary-purple));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            display: inline-block;
+        }
+
+        .flow-card h3 {
+            font-size: 1.25rem;
+            font-weight: 700;
+            margin-bottom: 12px;
+            color: #ffffff;
+        }
+
+        .flow-card p {
+            color: var(--text-muted);
+            font-size: 0.95rem;
+            font-weight: 300;
+        }
+
+        /* 連接線 */
+        .flow-arrow {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: rgba(0, 242, 254, 0.3);
+            font-size: 24px;
+        }
+
+        /* 手術風險分析區 (Risk Analyzer) */
+        .analyzer-section {
+            padding: 100px 0;
+            position: relative;
+        }
+
+        .filter-tabs {
+            display: flex;
+            justify-content: center;
+            gap: 12px;
+            margin-bottom: 40px;
+        }
+
+        .tab-btn {
+            padding: 12px 24px;
+            border-radius: 50px;
+            font-size: 15px;
+            font-weight: 500;
+            cursor: pointer;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            background: rgba(255, 255, 255, 0.03);
+            color: var(--text-muted);
+            transition: all 0.3s ease;
+        }
+
+        .tab-btn:hover {
+            color: #ffffff;
+            border-color: rgba(255, 255, 255, 0.3);
+        }
+
+        .tab-btn.active {
+            background: #ffffff;
+            color: #070913;
+            border-color: #ffffff;
+            font-weight: 600;
+            box-shadow: 0 4px 15px rgba(255, 255, 255, 0.2);
+        }
+
+        .tab-btn.active.tab-high {
+            background: var(--accent-red);
+            border-color: var(--accent-red);
+            color: #fff;
+            box-shadow: 0 4px 15px rgba(255, 78, 80, 0.3);
+        }
+
+        .tab-btn.active.tab-low {
+            background: var(--accent-green);
+            border-color: var(--accent-green);
+            color: #070913;
+            box-shadow: 0 4px 15px rgba(0, 245, 160, 0.3);
+        }
+
+        .grid-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+            gap: 30px;
+        }
+
+        /* 3D 翻轉卡片容器 */
+        .card-container {
+            perspective: 1000px;
+            height: 380px;
+        }
+
+        .flip-card {
+            width: 100%;
+            height: 100%;
+            position: relative;
+            transform-style: preserve-3d;
+            transition: transform 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            cursor: pointer;
+        }
+
+        .card-container.flipped .flip-card {
+            transform: rotateY(180deg);
+        }
+
+        .card-front, .card-back {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            backface-visibility: hidden;
+            border-radius: 24px;
+            padding: 32px;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+        }
+
+        .card-front {
+            background: var(--card-bg);
+            backdrop-filter: blur(15px);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .card-back {
+            background: rgba(18, 25, 48, 0.95);
+            backdrop-filter: blur(15px);
+            transform: rotateY(180deg);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            border-color: var(--primary-blue);
+        }
+
+        .card-tag {
+            padding: 4px 12px;
+            border-radius: 50px;
+            font-size: 12px;
+            font-weight: 600;
+            display: inline-block;
+            align-self: flex-start;
+        }
+
+        .card-tag.high {
+            background: rgba(255, 78, 80, 0.15);
+            color: var(--accent-red);
+            border: 1px solid rgba(255, 78, 80, 0.3);
+        }
+
+        .card-tag.low {
+            background: rgba(0, 245, 160, 0.15);
+            color: var(--accent-green);
+            border: 1px solid rgba(0, 245, 160, 0.3);
+        }
+
+        .card-title {
+            font-size: 1.5rem;
+            font-weight: 800;
+            margin: 16px 0 8px 0;
+            color: #ffffff;
+        }
+
+        .card-desc {
+            color: var(--text-muted);
+            font-size: 0.95rem;
+            font-weight: 300;
+            flex-grow: 1;
+        }
+
+        .card-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-top: 1px solid rgba(255, 255, 255, 0.05);
+            padding-top: 16px;
+            margin-top: 16px;
+        }
+
+        .card-price {
+            font-family: var(--font-eng);
+            font-weight: 700;
+            color: var(--primary-blue);
+        }
+
+        .card-action-hint {
+            font-size: 13px;
+            color: var(--text-muted);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .card-action-hint i {
+            animation: bounceLeftRight 1s infinite alternate;
+        }
+
+        /* 卡片背面細節 */
+        .back-title {
+            font-size: 1.25rem;
+            font-weight: 700;
+            margin-bottom: 12px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            padding-bottom: 8px;
+            color: var(--primary-blue);
+        }
+
+        .back-detail-item {
+            margin-bottom: 12px;
+        }
+
+        .back-detail-item strong {
+            display: block;
+            font-size: 13px;
+            color: var(--text-light);
+            margin-bottom: 2px;
+        }
+
+        .back-detail-item p {
+            font-size: 13.5px;
+            color: var(--text-muted);
+            font-weight: 300;
+        }
+
+        .back-solution {
+            background: rgba(0, 242, 254, 0.05);
+            border-left: 3px solid var(--primary-blue);
+            padding: 8px 12px;
+            border-radius: 0 8px 8px 0;
+            font-size: 13px;
+            color: #e0f8ff;
+        }
+
+        /* 診斷小工具區 (Troubleshooter) */
+        .troubleshooter-section {
+            padding: 100px 0;
+            background: linear-gradient(180deg, var(--bg-dark), rgba(12, 17, 34, 0.8), var(--bg-dark));
+        }
+
+        .troubleshooter-wrapper {
+            max-width: 800px;
+            margin: 0 auto;
+            background: var(--card-bg);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            border-radius: 30px;
+            padding: 40px;
+            backdrop-filter: blur(20px);
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.4);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .progress-bar-container {
+            width: 100%;
+            height: 6px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 10px;
+            margin-bottom: 40px;
+            position: relative;
+        }
+
+        .progress-fill {
+            height: 100%;
+            width: 25%;
+            background: linear-gradient(90deg, var(--primary-blue), var(--primary-purple));
+            border-radius: 10px;
+            transition: width 0.5s ease;
+        }
+
+        .question-step {
+            display: none;
+            animation: fadeIn 0.5s ease;
+        }
+
+        .question-step.active {
+            display: block;
+        }
+
+        .question-step h3 {
+            font-size: 1.6rem;
+            font-weight: 700;
+            margin-bottom: 24px;
+            color: #ffffff;
+        }
+
+        .options-group {
+            display: grid;
+            gap: 16px;
+            margin-bottom: 32px;
+        }
+
+        .option-card {
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 16px;
+            padding: 20px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .option-card:hover {
+            background: rgba(0, 242, 254, 0.05);
+            border-color: rgba(0, 242, 254, 0.3);
+        }
+
+        .option-card.selected {
+            background: rgba(0, 242, 254, 0.1);
+            border-color: var(--primary-blue);
+            box-shadow: 0 0 15px rgba(0, 242, 254, 0.15);
+        }
+
+        .radio-dot {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+        }
+
+        .option-card.selected .radio-dot {
+            border-color: var(--primary-blue);
+        }
+
+        .option-card.selected .radio-dot::after {
+            content: '';
+            width: 10px;
+            height: 10px;
+            background-color: var(--primary-blue);
+            border-radius: 50%;
+        }
+
+        .option-details {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .option-details strong {
+            font-size: 16px;
+            color: #fff;
+        }
+
+        .option-details span {
+            font-size: 13.5px;
+            color: var(--text-muted);
+            margin-top: 2px;
+        }
+
+        .nav-buttons {
+            display: flex;
+            justify-content: space-between;
+            border-top: 1px solid rgba(255, 255, 255, 0.05);
+            padding-top: 24px;
+        }
+
+        /* 診斷結果區 */
+        .result-screen {
+            display: none;
+            animation: zoomIn 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+            text-align: center;
+        }
+
+        .result-screen.active {
+            display: block;
+        }
+
+        .result-gauge {
+            width: 150px;
+            height: 150px;
+            border-radius: 50%;
+            margin: 0 auto 30px auto;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            background: rgba(0,0,0,0.2);
+            border: 4px solid var(--primary-blue);
+            box-shadow: 0 0 30px var(--border-glow);
+        }
+
+        .result-gauge.gauge-red {
+            border-color: var(--accent-red);
+            box-shadow: 0 0 30px rgba(255, 78, 80, 0.3);
+        }
+
+        .result-gauge.gauge-yellow {
+            border-color: var(--accent-orange);
+            box-shadow: 0 0 30px rgba(255, 159, 67, 0.3);
+        }
+
+        .result-gauge.gauge-green {
+            border-color: var(--accent-green);
+            box-shadow: 0 0 30px rgba(0, 245, 160, 0.3);
+        }
+
+        .gauge-percent {
+            font-family: var(--font-eng);
+            font-size: 2.8rem;
+            font-weight: 800;
+            line-height: 1;
+        }
+
+        .gauge-label {
+            font-size: 14px;
+            color: var(--text-muted);
+            margin-top: 4px;
+        }
+
+        .result-title {
+            font-size: 1.8rem;
+            font-weight: 800;
+            margin-bottom: 16px;
+        }
+
+        .result-summary {
+            color: var(--text-muted);
+            max-width: 600px;
+            margin: 0 auto 32px auto;
+            font-size: 1.05rem;
+            font-weight: 300;
+        }
+
+        .advices-list {
+            text-align: left;
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            padding: 24px;
+            border-radius: 20px;
+            margin-bottom: 32px;
+        }
+
+        .advices-list h4 {
+            font-size: 1.1rem;
+            font-weight: 700;
+            margin-bottom: 16px;
+            color: #ffffff;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .advice-item {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 16px;
+            font-size: 14.5px;
+            line-height: 1.5;
+        }
+
+        .advice-item i {
+            color: var(--primary-blue);
+            margin-top: 4px;
+        }
+
+        .advice-item strong {
+            color: #ffffff;
+        }
+
+        /* 複製診斷書字句按鈕 */
+        .copy-box {
+            background: rgba(0,0,0,0.3);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            padding: 16px;
+            margin-top: 16px;
+            text-align: left;
+            position: relative;
+        }
+
+        .copy-box code {
+            font-family: var(--font-main);
+            color: #00f2fe;
+            font-size: 14px;
+            white-space: pre-wrap;
+        }
+
+        .copy-btn {
+            position: absolute;
+            top: 12px;
+            right: 12px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: var(--text-light);
+            padding: 6px 12px;
+            border-radius: 6px;
+            font-size: 12px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .copy-btn:hover {
+            background: var(--primary-blue);
+            color: #070913;
+        }
+
+        /* 評議求助流程區 (Dispute Timeline) */
+        .timeline-section {
+            padding: 100px 0;
+            position: relative;
+        }
+
+        .timeline {
+            max-width: 900px;
+            margin: 0 auto;
+            position: relative;
+        }
+
+        .timeline::after {
+            content: '';
+            position: absolute;
+            width: 2px;
+            background: linear-gradient(180deg, var(--primary-blue) 0%, var(--primary-purple) 100%);
+            top: 0;
+            bottom: 0;
+            left: 50%;
+            margin-left: -1px;
+        }
+
+        .timeline-item {
+            padding: 10px 40px;
+            position: relative;
+            background: transparent;
+            width: 50%;
+            transition: all 0.3s;
+        }
+
+        .timeline-item:nth-child(odd) {
+            left: 0;
+            text-align: right;
+        }
+
+        .timeline-item:nth-child(even) {
+            left: 50%;
+            text-align: left;
+        }
+
+        .timeline-item::after {
+            content: '';
+            position: absolute;
+            width: 16px;
+            height: 16px;
+            right: -8px;
+            background-color: var(--bg-dark);
+            border: 3px solid var(--primary-blue);
+            top: 15px;
+            border-radius: 50%;
+            z-index: 1;
+            transition: all 0.3s ease;
+        }
+
+        .timeline-item:nth-child(even)::after {
+            left: -8px;
+            border-color: var(--primary-purple);
+        }
+
+        .timeline-item:hover::after {
+            transform: scale(1.5);
+            background-color: var(--primary-blue);
+            box-shadow: 0 0 10px var(--primary-blue);
+        }
+
+        .timeline-content {
+            padding: 24px;
+            background: var(--card-bg);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            position: relative;
+            border-radius: 16px;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 4px 20px rgba(0,0,0,0.2);
+        }
+
+        .timeline-item:hover .timeline-content {
+            border-color: var(--primary-blue);
+            box-shadow: 0 8px 30px rgba(0, 242, 254, 0.08);
+        }
+
+        .timeline-content h3 {
+            font-size: 1.25rem;
+            font-weight: 700;
+            margin-bottom: 8px;
+            color: #ffffff;
+        }
+
+        .timeline-content p {
+            color: var(--text-muted);
+            font-size: 0.95rem;
+            font-weight: 300;
+        }
+
+        /* 頁尾 */
+        footer {
+            background: #04050a;
+            padding: 60px 0;
+            text-align: center;
+            border-top: 1px solid rgba(255, 255, 255, 0.05);
+            color: var(--text-muted);
+            font-size: 14px;
+        }
+
+        footer p {
+            margin-bottom: 12px;
+        }
+
+        footer a {
+            color: var(--primary-blue);
+            text-decoration: none;
+        }
+
+        /* 動畫特效 */
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        @keyframes zoomIn {
+            from {
+                opacity: 0;
+                transform: scale(0.95);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        @keyframes bounceLeftRight {
+            0% { transform: translateX(0); }
+            100% { transform: translateX(6px); }
+        }
+
+        /* 響應式切換 */
+        @media (max-width: 768px) {
+            .timeline::after {
+                left: 31px;
+            }
+
+            .timeline-item {
+                width: 100%;
+                padding-left: 70px;
+                padding-right: 25px;
+            }
+
+            .timeline-item:nth-child(odd) {
+                left: 0;
+                text-align: left;
+            }
+
+            .timeline-item:nth-child(even) {
+                left: 0;
+            }
+
+            .timeline-item::after {
+                left: 22px !important;
+                right: auto !important;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- 玻璃背景裝飾 -->
+    <div class="hero-overlay"></div>
+
+    <!-- 英雄首頁區 -->
+    <header id="hero">
+        <div class="hero-content container">
+            <span class="badge"><i class="fa-solid fa-hospital-user"></i> 護理排班困難到一日手術理賠爭議</span>
+            <h1>一日手術醫療險理賠<br><span style="color: var(--primary-blue);">權益與防禦指南</span></h1>
+            <p class="lead">因應各大醫院面臨護理人力荒、病房關床潮，醫療模式全面轉向門診一日手術。本指南為您揭秘高風險爭議項目與最新自費特材的理賠實務，保障您的商保權益。</p>
+            <div class="cta-group">
+                <a href="#analyzer" class="btn btn-primary"><i class="fa-solid fa-gauge-high"></i> 檢查手術爭議度</a>
+                <a href="#troubleshooter" class="btn btn-secondary"><i class="fa-solid fa-stethoscope"></i> 啟動理賠診斷器</a>
+            </div>
+        </div>
+    </header>
+
+    <!-- 因果分析區 -->
+    <section class="flow-section" id="couse-flow">
+        <div class="container">
+            <div class="section-title">
+                <h2>醫療現場到保險理賠的連鎖反應</h2>
+                <p>為什麼醫院關床會變成我的保險理賠爭議？</p>
+            </div>
+            
+            <div class="flow-container">
+                <div class="flow-card">
+                    <span class="flow-num">01</span>
+                    <i class="fa-solid fa-user-nurse flow-icon"></i>
+                    <h3>護理排班困難與關床</h3>
+                    <p>護理人力短缺使醫院無法維持足夠的住院照顧能量。為保障病患安全，醫院選擇「關閉病床」並減少需三班輪值照顧的過夜住院患者。</p>
+                </div>
+                
+                <div class="flow-card">
+                    <span class="flow-num">02</span>
+                    <i class="fa-solid fa-clock-rotate-left flow-icon"></i>
+                    <h3>推廣一日/門診手術</h3>
+                    <p>為在床位不足下維持手術量，醫院推動當天往返的「一日手術」。患者在手術後觀察數小時即出院回家，改由家屬自主術後照顧。</p>
+                </div>
+                
+                <div class="flow-card">
+                    <span class="flow-num">03</span>
+                    <i class="fa-solid fa-file-invoice-dollar flow-icon"></i>
+                    <h3>保單住院條款卡關</h3>
+                    <p>舊型醫療險雜費理賠多以「正式辦理住院手續且留院過夜」為啟動前提。若改為一日門診手術，高額的自費特材可能直接面臨拒賠。</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 手術風險篩選器 -->
+    <section class="analyzer-section" id="analyzer">
+        <div class="container">
+            <div class="section-title">
+                <h2>常見一日手術理賠爭議性分析</h2>
+                <p>點擊下方卡片即可進行 3D 翻轉，檢視理賠陷阱與防範措施</p>
+            </div>
+
+            <!-- 篩選標籤 -->
+            <div class="filter-tabs">
+                <button class="tab-btn active" onclick="filterCards('all', this)">全部手術</button>
+                <button class="tab-btn" onclick="filterCards('high', this)">高爭議項目 🚨</button>
+                <button class="tab-btn" onclick="filterCards('low', this)">低爭議安全 🟢</button>
+            </div>
+
+            <!-- 手術卡片網格 -->
+            <div class="grid-cards" id="cardsGrid">
+                
+                <!-- 卡片：白內障 -->
+                <div class="card-container" data-risk="high">
+                    <div class="flip-card" onclick="flipCard(this)">
+                        <div class="card-front">
+                            <span class="card-tag high">高風險爭議 🚨</span>
+                            <div>
+                                <h3 class="card-title">白內障手術</h3>
+                                <p class="card-desc">（超音波乳化術 + 自費水晶體植入）<br>目前 95% 以上均於門診一日完成，無需住院。</p>
+                            </div>
+                            <div class="card-footer">
+                                <span class="card-price">自費：3萬 - 12萬/眼</span>
+                                <span class="card-action-hint">點擊看理賠陷阱 <i class="fa-solid fa-arrow-rotate-right"></i></span>
+                            </div>
+                        </div>
+                        <div class="card-back">
+                            <h4 class="back-title">白內障手術理賠解密</h4>
+                            <div class="back-detail-item">
+                                <strong>理賠障礙：</strong>
+                                <p>屬於 2-2-7 手術無疑義。然而，舊保單若沒有「門診手術雜費」額度，高達十萬的自費水晶體將面臨無法理賠或限額極低（如僅賠 1 萬元）的慘況。</p>
+                            </div>
+                            <div class="back-solution">
+                                <strong>應對策略：</strong>確認保單是否有「門診手術雜費」；新投保時應規劃無 2-2-7 限制且門診雜費額度充足之實支實付。
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 卡片：大腸息肉 -->
+                <div class="card-container" data-risk="high">
+                    <div class="flip-card" onclick="flipCard(this)">
+                        <div class="card-front">
+                            <span class="card-tag high">高風險爭議 🚨</span>
+                            <div>
+                                <h3 class="card-title">大腸息肉切除術</h3>
+                                <p class="card-desc">健保章節歸類常為「處置」而非「手術」。一般門診大腸鏡即可執行完畢。</p>
+                            </div>
+                            <div class="card-footer">
+                                <span class="card-price">自費：5千 - 1.5萬</span>
+                                <span class="card-action-hint">點擊看理賠陷阱 <i class="fa-solid fa-arrow-rotate-right"></i></span>
+                            </div>
+                        </div>
+                        <div class="card-back">
+                            <h4 class="back-title">大腸息肉理賠解密</h4>
+                            <div class="back-detail-item">
+                                <strong>理賠障礙：</strong>
+                                <p>在健保中屬 2-2-6 處置（非 2-2-7 手術）。若保單有限制僅理賠 2-2-7 手術，保險公司多直接拒賠手術金與相關耗材。</p>
+                            </div>
+                            <div class="back-solution">
+                                <strong>應對策略：</strong>可檢附「病理切片化驗報告」，證明為實質切除治療。若保單有手術協議條款，可要求協議比照理賠。
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 卡片：痔瘡 -->
+                <div class="card-container" data-risk="high">
+                    <div class="flip-card" onclick="flipCard(this)">
+                        <div class="card-front">
+                            <span class="card-tag high">高風險爭議 🚨</span>
+                            <div>
+                                <h3 class="card-title">痔瘡微創消融術</h3>
+                                <p class="card-desc">（雷射消融 LHP / 雙極冷凝）<br>新型微創痔瘡手術，復原快，常在門診當日出院。</p>
+                            </div>
+                            <div class="card-footer">
+                                <span class="card-price">自費：6萬 - 10萬</span>
+                                <span class="card-action-hint">點擊看理賠陷阱 <i class="fa-solid fa-arrow-rotate-right"></i></span>
+                            </div>
+                        </div>
+                        <div class="card-back">
+                            <h4 class="back-title">痔瘡消融理賠解密</h4>
+                            <div class="back-detail-item">
+                                <strong>理賠障礙：</strong>
+                                <p>許多新型痔瘡雷射在健保中被歸類為「處置」。若當日出院，且舊保單限制住院或限 2-2-7 項目，高額的自費雷射探頭耗材費極易被拒賠。</p>
+                            </div>
+                            <div class="back-solution">
+                                <strong>應對策略：</strong>請醫師開立診斷書時寫明「因痔瘡施行醫療必要之切除手術」。若有留院觀察時數，務必載明。
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 卡片：黃斑部注射 -->
+                <div class="card-container" data-risk="high">
+                    <div class="flip-card" onclick="flipCard(this)">
+                        <div class="card-front">
+                            <span class="card-tag high">高風險爭議 🚨</span>
+                            <div>
+                                <h3 class="card-title">黃斑部病變注射</h3>
+                                <p class="card-desc">（眼內血管新生抑制藥物注射）<br>針對黃斑部水腫、新生血管，需定期於門診注射。</p>
+                            </div>
+                            <div class="card-footer">
+                                <span class="card-price">自費：3萬 - 5萬/針</span>
+                                <span class="card-action-hint">點擊看理賠陷阱 <i class="fa-solid fa-arrow-rotate-right"></i></span>
+                            </div>
+                        </div>
+                        <div class="card-back">
+                            <h4 class="back-title">眼內注射理賠解密</h4>
+                            <div class="back-detail-item">
+                                <strong>理賠障礙：</strong>
+                                <p>健保代碼為 86008C，明確屬於 2-2-6 治療處置。由於並無切開、縫合，且金額高、需頻繁施打，限 2-2-7 保單必然拒賠。</p>
+                            </div>
+                            <div class="back-solution">
+                                <strong>應對策略：</strong>此項目屬門診處置，無法通融比照。建議檢視是否能改投保「包含門診處置」或無 2-2-7 限制的實支實付。
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 卡片：重大手術 -->
+                <div class="card-container" data-risk="low">
+                    <div class="flip-card" onclick="flipCard(this)">
+                        <div class="card-front">
+                            <span class="card-tag low">無爭議安全 🟢</span>
+                            <div>
+                                <h3 class="card-title">開心/開顱/大型癌症切除</h3>
+                                <p class="card-desc">如冠狀動脈繞道手術、開顱手術、器官移植等重大外科開刀。</p>
+                            </div>
+                            <div class="card-footer">
+                                <span class="card-price">健保多額給付/自費耗材另計</span>
+                                <span class="card-action-hint">點擊看理賠分析 <i class="fa-solid fa-arrow-rotate-right"></i></span>
+                            </div>
+                        </div>
+                        <div class="card-back">
+                            <h4 class="back-title">重大手術理賠解密</h4>
+                            <div class="back-detail-item">
+                                <strong>理賠狀態：</strong>
+                                <p>基於病人生命安全與監測需求，術後必須送入加護病房 (ICU) 或一般病房住院多日，護理排班再困難也無法改為門診。百分百符合「住院」與 2-2-7 定義，理賠毫無爭議。</p>
+                            </div>
+                            <div class="back-solution">
+                                <strong>注意事項：</strong>只需留意實支實付醫療險的「住院雜費」總額度是否足夠應付可能產生的百萬自費特材（如心臟支架、人工椎間盤）。
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 卡片：門診小手術 -->
+                <div class="card-container" data-risk="low">
+                    <div class="flip-card" onclick="flipCard(this)">
+                        <div class="card-front">
+                            <span class="card-tag low">無爭議安全 🟢</span>
+                            <div>
+                                <h3 class="card-title">小額門診手術</h3>
+                                <p class="card-desc">如外傷簡單縫合、皮膚粉瘤切除、針眼（麥粒腫）切開排膿等。</p>
+                            </div>
+                            <div class="card-footer">
+                                <span class="card-price">自費：極低或無</span>
+                                <span class="card-action-hint">點擊看理賠分析 <i class="fa-solid fa-arrow-rotate-right"></i></span>
+                            </div>
+                        </div>
+                        <div class="card-back">
+                            <h4 class="back-title">小額手術理賠解密</h4>
+                            <div class="back-detail-item">
+                                <strong>理賠狀態：</strong>
+                                <p>在保單條款及健保 2-2-7 中皆有明確、無爭議的手術定義。因為不涉及高額自費醫材，理賠金額多在數百至數千元間，保險公司多直接爽快給付。</p>
+                            </div>
+                            <div class="back-solution">
+                                <strong>注意事項：</strong>申請理賠時，只需備妥合格之診斷證明書與醫療費用收據，正常送件即可迅速獲得給付。
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- 互動式診斷小工具 -->
+    <section class="troubleshooter-section" id="troubleshooter">
+        <div class="container">
+            <div class="section-title">
+                <h2>一日手術理賠爭議診斷小工具</h2>
+                <p>回答 4 個簡單問題，即刻評估您的理賠獲賠率與因應建議</p>
+            </div>
+
+            <div class="troubleshooter-wrapper">
+                <div class="progress-bar-container">
+                    <div class="progress-fill" id="progressFill"></div>
+                </div>
+
+                <form id="troubleshooterForm">
+                    <!-- Step 1 -->
+                    <div class="question-step active" data-step="1">
+                        <h3>Q1：您的醫療險保單是否有限制符合健保「2-2-7 手術」條款？</h3>
+                        <div class="options-group">
+                            <div class="option-card" onclick="selectOption(1, 'yes')">
+                                <div class="radio-dot"></div>
+                                <div class="option-details">
+                                    <strong>是，條款明文規定必須符合 2-2-7 手術</strong>
+                                    <span>近年購買的實支實付多有此項限制</span>
+                                </div>
+                            </div>
+                            <div class="option-card" onclick="selectOption(1, 'no')">
+                                <div class="radio-dot"></div>
+                                <div class="option-details">
+                                    <strong>否（或不限制 2-2-7 手術）</strong>
+                                    <span>通常條款寫為「外科手術」或「無健保 2-2-7 限制」的保單</span>
+                                </div>
+                            </div>
+                            <div class="option-card" onclick="selectOption(1, 'unsure')">
+                                <div class="radio-dot"></div>
+                                <div class="option-details">
+                                    <strong>不確定 / 不懂什麼是 2-2-7</strong>
+                                    <span>我們會為您提供最安全的防禦機制</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Step 2 -->
+                    <div class="question-step" data-step="2">
+                        <h3>Q2：您這次手術（或安排的手術）的住院型態為何？</h3>
+                        <div class="options-group">
+                            <div class="option-card" onclick="selectOption(2, 'day')">
+                                <div class="radio-dot"></div>
+                                <div class="option-details">
+                                    <strong>一日手術（當日完成，門診往返無過夜）</strong>
+                                    <span>醫師表示不需要住院，或因關床排不到病房</span>
+                                </div>
+                            </div>
+                            <div class="option-card" onclick="selectOption(2, 'overnight')">
+                                <div class="radio-dot"></div>
+                                <div class="option-details">
+                                    <strong>正式辦理住院，且有入住病房過夜 1 天以上</strong>
+                                    <span>確實在醫院度過大夜班照護時間</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Step 3 -->
+                    <div class="question-step" data-step="3">
+                        <h3>Q3：手術中有無使用自費項目，或高額耗材特材？</h3>
+                        <div class="options-group">
+                            <div class="option-card" onclick="selectOption(3, 'high')">
+                                <div class="radio-dot"></div>
+                                <div class="option-details">
+                                    <strong>有，需要高額自費（如人工水晶體、人工網膜、雷射刀探頭等）</strong>
+                                    <span>自費總金額大於 NT$ 15,000 以上</span>
+                                </div>
+                            </div>
+                            <div class="option-card" onclick="selectOption(3, 'none')">
+                                <div class="radio-dot"></div>
+                                <div class="option-details">
+                                    <strong>沒有，完全使用健保給付項目</strong>
+                                    <span>僅有基本的健保自付額，無高額特材</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Step 4 -->
+                    <div class="question-step" data-step="4">
+                        <h3>Q4：您的診斷書中是否有特別說明「留院觀察」或「醫療必要性」？</h3>
+                        <div class="options-group">
+                            <div class="option-card" onclick="selectOption(4, 'yes')">
+                                <div class="radio-dot"></div>
+                                <div class="option-details">
+                                    <strong>有載明留院觀察時數，並說明醫療必要性</strong>
+                                    <span>如載明「於恢復室觀察滿6小時，有密切監測之醫療必要性」</span>
+                                </div>
+                            </div>
+                            <div class="option-card" onclick="selectOption(4, 'no')">
+                                <div class="radio-dot"></div>
+                                <div class="option-details">
+                                    <strong>沒有，僅單純記載手術名稱與出院</strong>
+                                    <span>診斷書寫法較為精簡，無記載觀察時數</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 導覽按鈕 -->
+                    <div class="nav-buttons">
+                        <button type="button" class="btn btn-secondary" id="prevBtn" onclick="prevStep()" style="visibility: hidden;"><i class="fa-solid fa-chevron-left"></i> 上一步</button>
+                        <button type="button" class="btn btn-primary" id="nextBtn" onclick="nextStep()" disabled>下一步 <i class="fa-solid fa-chevron-right"></i></button>
+                    </div>
+                </form>
+
+                <!-- 結果顯示畫面 -->
+                <div class="result-screen" id="resultScreen">
+                    <div class="result-gauge" id="resultGauge">
+                        <span class="gauge-percent" id="gaugePercent">85%</span>
+                        <span class="gauge-label">理賠順利機率</span>
+                    </div>
+                    <h3 class="result-title" id="resultTitle">理賠狀況良好</h3>
+                    <p class="result-summary" id="resultSummary">您的情況符合理賠要件，但仍需注意以下細節防禦...</p>
+                    
+                    <div class="advices-list">
+                        <h4><i class="fa-solid fa-shield-halved"></i> 您的專屬權益防禦建議：</h4>
+                        <div id="advicesContainer">
+                            <!-- 動態插入建議 -->
+                        </div>
+                        
+                        <div class="copy-box" id="copyBox" style="display:none;">
+                            <h4>💡 建議請醫師於診斷證明書上記載的黃金字眼：</h4>
+                            <code id="suggestedWording">病患因患有XX疾病，於XX年XX月XX日於本院門診施行XX手術治療。因病患高齡且合併糖尿病史，手術後有密切觀察併發症之醫療必要性，遂收治於恢復室觀察床進行密切治療與照護，共留院觀察達 7 小時。</code>
+                            <button class="copy-btn" onclick="copyWording()">複製字句</button>
+                        </div>
+                    </div>
+
+                    <button class="btn btn-primary" onclick="resetForm()"><i class="fa-solid fa-rotate-left"></i> 重新診斷</button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 爭議解決時序圖區 -->
+    <section class="timeline-section" id="timeline">
+        <div class="container">
+            <div class="section-title">
+                <h2>遇到理賠拒賠時的救濟與解決流程</h2>
+                <p>依法保障權益，五大救濟步驟拆解</p>
+            </div>
+
+            <div class="timeline">
+                <div class="timeline-item">
+                    <div class="timeline-content">
+                        <h3>01. 檢查拒賠理由書</h3>
+                        <p>收到保險公司拒賠函後，第一時間檢視其理由。常見理由為「不具住院必要性」或「不符合健保 2-2-7 手術」。</p>
+                    </div>
+                </div>
+                <div class="timeline-item">
+                    <div class="timeline-content">
+                        <h3>02. 主張「醫療替代性原則」</h3>
+                        <p>若是因科技進步導致改為門診，可引用金管會三度函釋精神，向保險公司主張「對價平衡」與「誠信原則」，要求開啟協議理賠。</p>
+                    </div>
+                </div>
+                <div class="timeline-item">
+                    <div class="timeline-content">
+                        <h3>03. 重新補強診斷書證明力</h3>
+                        <p>與醫師討論，在診斷書上加註「術後留院觀察起迄時間與醫療必要性說明」，並檢附病理切片報告或手術紀錄單做為佐證。</p>
+                    </div>
+                </div>
+                <div class="timeline-item">
+                    <div class="timeline-content">
+                        <h3>04. 提出保險公司正式申訴</h3>
+                        <p>向保險公司理賠與客服部門發出正式書面申訴函，要求重新審查案件，依法保險公司需於 30 天內進行回覆與處理。</p>
+                    </div>
+                </div>
+                <div class="timeline-item">
+                    <div class="timeline-content">
+                        <h3>05. 申請金融消費評議</h3>
+                        <p>若申訴遭駁回，保戶可於 60 天內向「金融消費評議中心」提出評議申請。評議結果在法定限額內對保險公司具備約束力。</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 頁尾 -->
+    <footer>
+        <div class="container">
+            <p>© 2026 一日手術理賠權益防禦網. 基於醫療替代性與誠信原則.</p>
+            <p>本頁面為互動式保權益科普工具，具體理賠請以您的保單條款為準。若有爭議可向 <a href="https://www.foi.org.tw/" target="_blank">金融消費評議中心</a> 諮詢。</p>
+        </div>
+    </footer>
+
+    <!-- JavaScript 互動邏輯 -->
+    <script>
+        // 1. 卡片 3D 翻轉效果
+        function flipCard(card) {
+            const container = card.parentElement;
+            container.classList.toggle('flipped');
+        }
+
+        // 2. 卡片篩選效果
+        function filterCards(risk, btn) {
+            // 切換 Active 按鈕
+            const buttons = document.querySelectorAll('.tab-btn');
+            buttons.forEach(b => b.classList.remove('active', 'tab-high', 'tab-low'));
+            
+            btn.classList.add('active');
+            if (risk === 'high') btn.classList.add('tab-high');
+            if (risk === 'low') btn.classList.add('tab-low');
+
+            // 篩選卡片
+            const cards = document.querySelectorAll('.card-container');
+            cards.forEach(card => {
+                const cardRisk = card.getAttribute('data-risk');
+                if (risk === 'all' || cardRisk === risk) {
+                    card.style.display = 'block';
+                    card.style.animation = 'zoomIn 0.4s ease forwards';
+                } else {
+                    card.style.display = 'none';
+                }
+            });
+        }
+
+        // 3. 診斷小工具問答邏輯
+        let currentStep = 1;
+        const totalSteps = 4;
+        const answers = {};
+
+        function selectOption(step, value) {
+            answers[step] = value;
+            
+            // 標記選中樣式
+            const stepDiv = document.querySelector(`.question-step[data-step="${step}"]`);
+            const cards = stepDiv.querySelectorAll('.option-card');
+            cards.forEach(c => c.classList.remove('selected'));
+            
+            // 找到點擊的卡片並標記
+            event.currentTarget.classList.add('selected');
+            
+            // 啟用下一步按鈕
+            document.getElementById('nextBtn').removeAttribute('disabled');
+
+            // 自動前進下一步 (延遲 300ms 讓用戶看見選中效果)
+            setTimeout(() => {
+                nextStep();
+            }, 300);
+        }
+
+        function nextStep() {
+            if (!answers[currentStep]) return; // 沒選就不能前進
+            
+            if (currentStep < totalSteps) {
+                // 隱藏目前步驟
+                document.querySelector(`.question-step[data-step="${currentStep}"]`).classList.remove('active');
+                currentStep++;
+                // 顯示下一步
+                document.querySelector(`.question-step[data-step="${currentStep}"]`).classList.add('active');
+                
+                // 更新進度條
+                document.getElementById('progressFill').style.width = `${(currentStep / totalSteps) * 100}%`;
+                
+                // 顯示/隱藏上一步按鈕
+                document.getElementById('prevBtn').style.visibility = 'visible';
+                
+                // 檢查下一步是否已選，決定是否啟用 Next 按鈕
+                if (answers[currentStep]) {
+                    document.getElementById('nextBtn').removeAttribute('disabled');
+                } else {
+                    document.getElementById('nextBtn').setAttribute('disabled', 'true');
+                }
+            } else {
+                // 已是最後一步，顯示結果
+                showResult();
+            }
+        }
+
+        function prevStep() {
+            if (currentStep > 1) {
+                document.querySelector(`.question-step[data-step="${currentStep}"]`).classList.remove('active');
+                currentStep--;
+                document.querySelector(`.question-step[data-step="${currentStep}"]`).classList.add('active');
+                
+                document.getElementById('progressFill').style.width = `${(currentStep / totalSteps) * 100}%`;
+                
+                if (currentStep === 1) {
+                    document.getElementById('prevBtn').style.visibility = 'hidden';
+                }
+                
+                document.getElementById('nextBtn').removeAttribute('disabled');
+            }
+        }
+
+        // 4. 計算與顯示診斷結果
+        function showResult() {
+            // 隱藏表單
+            document.getElementById('troubleshooterForm').style.display = 'none';
+            document.getElementById('progressFill').parentElement.style.display = 'none';
+            
+            const resultScreen = document.getElementById('resultScreen');
+            resultScreen.classList.add('active');
+            
+            // 評分邏輯 (理賠順利率)
+            let score = 100;
+            let advices = [];
+            let copyWordingText = "";
+            let showCopyBox = false;
+
+            const is227 = answers[1]; // yes / no / unsure
+            const isOvernight = answers[2]; // day / overnight
+            const hasSelfPay = answers[3]; // high / none
+            const hasObserve = answers[4]; // yes / no
+
+            // 住院與一日手術判定
+            if (isOvernight === 'overnight') {
+                // 住院情況通常最安全
+                score = 95;
+                advices.push({
+                    icon: 'fa-circle-check',
+                    text: '<strong>住院成功：</strong>您有辦理住院且過夜，此狀態最符合傳統保單「住院醫療」定義，實支實付理賠原則上無礙。'
+                });
+                if (hasSelfPay === 'high') {
+                    advices.push({
+                        icon: 'fa-triangle-exclamation',
+                        text: '<strong>注意雜費額度：</strong>您有高額自費，請確認您的保單「住院醫療雜費」上限，避免實際花費超出理賠限額。'
+                    });
+                }
+            } else {
+                // 一日手術 (當天往返)
+                score -= 30; // 扣分
+                advices.push({
+                    icon: 'fa-circle-xmark',
+                    text: '<strong>一日手術理賠限制：</strong>您是門診一日手術。若是早期購買的「必須住院型」舊保單，保險公司可能會因「無住院事實」而直接拒賠門診雜費。'
+                });
+
+                // 是否限 2-2-7 手術
+                if (is227 === 'yes') {
+                    score -= 30;
+                    advices.push({
+                        icon: 'fa-triangle-exclamation',
+                        text: '<strong>2-2-7 條款卡關：</strong>您的保單嚴格限制 2-2-7 手術。如果此次一日手術在健保中被歸類為 2-2-6「處置」（如大腸息肉、眼內注射、新式痔瘡消融），保險公司將不理賠手術費與耗材。'
+                    });
+                    
+                    if (hasObserve === 'no') {
+                        score -= 15;
+                        advices.push({
+                            icon: 'fa-circle-exmark',
+                            text: '<strong>證據力薄弱：</strong>診斷書上無留院觀察時數，保險公司難以衡量「醫療替代性」，拒賠風險極高。'
+                        });
+                        showCopyBox = true;
+                        copyWordingText = "病患因患有大腸息肉，於民國XX年XX月XX日於本院門診施行內視鏡息肉切除術治療。因息肉位置較深且合併有創傷出血風險，術後有密切觀察併發症之醫療必要性，遂收治於恢復室觀察床進行密切治療與照護，共留院觀察達 6 小時，狀況穩定後始予出院。";
+                    } else {
+                        score += 15; // 有觀察時數，加分
+                        advices.push({
+                            icon: 'fa-shield-halved',
+                            text: '<strong>留院觀察加分：</strong>診斷書有載明留院觀察時數，可主張比照「日間住院」或依「醫療替代性原則」要求協議理賠。'
+                        });
+                    }
+                } else if (is227 === 'no') {
+                    score -= 10;
+                    advices.push({
+                        icon: 'fa-circle-check',
+                        text: '<strong>保單定義較寬鬆：</strong>您的保單無 2-2-7 限制。但由於是門診手術，仍需留意保單「門診手術雜費限額」是否足夠支付您的自費項目。'
+                    });
+                } else {
+                    // 不確定
+                    score -= 20;
+                    advices.push({
+                        icon: 'fa-question',
+                        text: '<strong>健保節次未知：</strong>請向您的業務員或保險公司確認該手術是否被保單手術表列入。若不在表中，可要求依「手術協議條款」比照程度相當者理賠。'
+                    });
+                }
+            }
+
+            // 安全分界顏色調整
+            const resultGauge = document.getElementById('resultGauge');
+            const resultTitle = document.getElementById('resultTitle');
+            const resultSummary = document.getElementById('resultSummary');
+            
+            resultGauge.className = 'result-gauge'; // reset
+            
+            // 確保分數在 10 ~ 95%
+            score = Math.max(10, Math.min(95, score));
+            document.getElementById('gaugePercent').innerText = `${score}%`;
+
+            if (score >= 80) {
+                resultGauge.classList.add('gauge-green');
+                resultTitle.innerText = "🟢 理賠機率：安全順利";
+                resultTitle.style.color = "var(--accent-green)";
+                resultSummary.innerText = "您的手術狀態與保單條款相容度高，理賠遭拒風險低。請維持現有證明文件送件。";
+            } else if (score >= 50) {
+                resultGauge.classList.add('gauge-yellow');
+                resultTitle.innerText = "🟡 理賠機率：中度爭議";
+                resultTitle.style.color = "var(--accent-orange)";
+                resultSummary.innerText = "因屬於一日門診手術，保險公司可能會進行「醫療必要性審查」或因「處置與手術定義」產生灰色地帶。建議進行優化。";
+            } else {
+                resultGauge.classList.add('gauge-red');
+                resultTitle.innerText = "🔴 理賠機率：警戒高爭議";
+                resultTitle.style.color = "var(--accent-red)";
+                resultSummary.innerText = "此術式極易因「非 2-2-7 手術」或「無住院雜費」被保險公司駁回理賠。強烈建議依據下方防禦指引優化診斷書，或做好申訴評議準備！";
+            }
+
+            // 渲染建議清單
+            const container = document.getElementById('advicesContainer');
+            container.innerHTML = "";
+            advices.forEach(item => {
+                const div = document.createElement('div');
+                div.className = 'advice-item';
+                div.innerHTML = `<i class="fa-solid ${item.icon}"></i><div>${item.text}</div>`;
+                container.appendChild(div);
+            });
+
+            // 顯示/隱藏複製建議診斷書字句
+            const copyBox = document.getElementById('copyBox');
+            if (showCopyBox) {
+                copyBox.style.display = 'block';
+                document.getElementById('suggestedWording').innerText = copyWordingText;
+            } else {
+                copyBox.style.display = 'none';
+            }
+        }
+
+        // 複製黃金字眼到剪貼簿
+        function copyWording() {
+            const codeText = document.getElementById('suggestedWording').innerText;
+            navigator.clipboard.writeText(codeText).then(() => {
+                const btn = document.querySelector('.copy-btn');
+                btn.innerText = "已複製！";
+                btn.style.background = "var(--accent-green)";
+                btn.style.color = "#070913";
+                setTimeout(() => {
+                    btn.innerText = "複製字句";
+                    btn.style.background = "rgba(255, 255, 255, 0.05)";
+                    btn.style.color = "var(--text-light)";
+                }, 2000);
+            });
+        }
+
+        // 重設表單
+        function resetForm() {
+            currentStep = 1;
+            for (let i = 1; i <= totalSteps; i++) {
+                delete answers[i];
+            }
+            
+            // 移除所有選中效果
+            const optionCards = document.querySelectorAll('.option-card');
+            optionCards.forEach(c => c.classList.remove('selected'));
+            
+            // 恢復顯示
+            document.getElementById('troubleshooterForm').style.display = 'block';
+            document.getElementById('progressFill').parentElement.style.display = 'block';
+            document.getElementById('progressFill').style.width = '25%';
+            
+            document.querySelector('.question-step.active').classList.remove('active');
+            document.querySelector('.question-step[data-step="1"]').classList.add('active');
+            
+            document.getElementById('resultScreen').classList.remove('active');
+            document.getElementById('prevBtn').style.visibility = 'hidden';
+            document.getElementById('nextBtn').setAttribute('disabled', 'true');
+        }
+    </script>
+</body>
+</html>
